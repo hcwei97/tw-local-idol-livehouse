@@ -75,11 +75,11 @@ const scene=new THREE.Scene(); scene.background=new THREE.Color('#2a1a0e');
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- 場景尺寸(公尺)。x 向右、y 向上、z 往走廊深處;放進 three 時 z 取負 ---------- */
-const XL=-10, XR=0, Z0=-9.6, Z1=41.6, XC=XL+7.1, ZC=(Z0+Z1)/2;
+const XL=-10, XR=0, Z0=1, Z1=41.6, XC=XL+7.1, ZC=(Z0+Z1)/2;
 const SOF=4.6;                                    // 鏡面簷板高度
-const PIT={x0:-5.1,x1:XR,z0:6.9,z1:31,d:5};
+const PIT={x0:-5.1,x1:XR,z0:17.5,z1:31,d:5};
 // XR:窗牆;入口側同一面牆是鏡子
-const ZT=-1.8, ZB=-12.2;                            // 電視牆平面;布幕(Z0)後方走道的底牆
+const ZT=8.8, ZB=-1.6;                            // 電視牆平面;布幕(Z0)後方走道的底牆
 const XS=-1.1, ZS=33, TOP=8.6;                     // 書牆位置、書牆起點、挑高頂      // 手扶梯開口
 const DOORS=[[5.1,8.2,'D'],[11.2,14.3,''],[17.7,20.8,'D'],[24.4,27.5,'E'],[33.9,37,'E']];
 const PILS=[2.4,9,23,31.9,38.4];                           // 發光壁柱起點
@@ -284,7 +284,7 @@ const wallL=sideWall(DOORS), wallR=group();
 // 朝左(-x)的平面
 function facing(p,m,x,y0,y1,z0,z1){ const q=new THREE.Mesh(new THREE.PlaneGeometry(z1-z0,y1-y0),m); q.rotation.y=-Math.PI/2; q.position.set(x,(y0+y1)/2,-(z0+z1)/2); p.add(q); return q; }
 /* 落地窗牆:下段大窗、中段石材、上段高窗 */
-const W0=4.6, WIN=[[0,4.3],[5.75,7.4]];
+const W0=15.2, WIN=[[0,4.3],[5.75,7.4]];
 box(wallR,M.stone,XR-.9,XR-.02,4.45,TOP+.1,ZT,W0);      // 鏡子上方外凸的石材量體
 box(wallR,M.stone,XR+.02,XR+.4,0,TOP+.1,ZT,W0); box(wallR,M.stone,XR-.02,XR+.02,4.45,TOP+.1,ZT,W0);
 box(wallR,M.smoke,XR+.005,XR+.02,0,4.45,ZT,W0);          // 鏡子背板
@@ -319,9 +319,10 @@ box(wallR,M.stone,XS,XR+.4,0,TOP+.1,ZS,Z1);
   for(let k=0;k<3;k++) for(let i=0;i<4;i++){ let z=a+.6+i*1.2+rnd()*.5; const y=y0+k*rh+.018; for(let j=0,n=2+rnd()*5|0;j<n;j++){ const w=.03+rnd()*.03; box(wallR,cols[rnd()*5|0],XS-.27,XS-.06,y,y+.24+rnd()*.12,z,z+w); z+=w+.003; } }
 }
 const wallF=group(), wallB=group();
-box(wallF,M.wood,XL,XS,0,SOF+.4,Z1,Z1+.3);
-box(wallF,M.strip,XL,XS,.0,.03,Z1-.03,Z1);
-{ const q=new THREE.Mesh(new THREE.PlaneGeometry(XS-XL,2.6),M.shine); q.position.set((XL+XS)/2,SOF-1.3,-Z1+.01); wallF.add(q); }
+const GX=-7.8, GZ=Z1+6.5;     // 底牆左端的走道:寬度到 GX,深度到 GZ
+box(wallF,M.wood,GX,XS,0,SOF+.4,Z1,Z1+.3);
+box(wallF,M.strip,GX,XS,.0,.03,Z1-.03,Z1);
+{ const q=new THREE.Mesh(new THREE.PlaneGeometry(XS-GX,2.6),M.shine); q.position.set((GX+XS)/2,SOF-1.3,-Z1+.01); wallF.add(q); }
 /* 走廊另一端:電視牆量體,側面是三台電梯;再往後才是布幕與走道 */
 const back=group(), TX=-4.95;
 box(wallB,M.walnut,XL,XR,0,SOF,ZB-.3,ZB); box(wallB,M.strip,XL,XR,SOF-.1,SOF-.07,ZB,ZB+.03);
@@ -346,16 +347,20 @@ const sign=(t,w,h,px,bg='#0d0b0a',fg='#ffd98a')=>new THREE.MeshBasicMaterial({ma
 const LIFTS=[ZT-1.45,ZT-3.85,ZT-6.25];
 for(const z of[ZT-.12,ZT-2.65,ZT-5.05,Z0+.35]){ box(back,M.frame,TX-.2,TX,0,TOP,z-.05,z+.05); for(const e of[-.075,.055]) box(back,M.strip,TX-.03,TX-.005,0,5.6,z+e,z+e+.02); }
 LIFTS.forEach((z,i)=>{
-  box(back,M.black,TX-.05,TX,0,2.62,z-.74,z+.74);
-  for(const k of[-1,1]) box(back,M.lift,TX-.065,TX-.05,.01,2.48,k<0?z-.6:z+.004,k<0?z-.004:z+.6);
-  box(back,M.steel,TX-.2,TX-.05,0,.012,z-.6,z+.6);
+  box(back,M.black,TX-.05,TX,0,2.62,z-.86,z+.86);
+  for(const k of[-1,1]) box(back,M.lift,TX-.065,TX-.05,.01,2.48,k<0?z-.725:z+.004,k<0?z-.004:z+.725);
+  box(back,M.steel,TX-.2,TX-.05,0,.012,z-.725,z+.725);
   box(back,M.black,TX-.04,TX,2.8,3.08,z-.3,z+.3); facing(back,sign(['▲ 5','5','▼ 5'][i],256,110,78),TX-.043,2.82,3.06,z-.28,z+.28);
-  box(back,M.steel,TX-.02,TX,1,1.3,z+.84,z+.96); for(const y of[1.1,1.2]) box(back,M.strip,TX-.026,TX-.02,y-.018,y+.018,z+.882,z+.918);
+  box(back,M.steel,TX-.02,TX,1,1.3,z+.93,z+1.05); for(const y of[1.1,1.2]) box(back,M.strip,TX-.026,TX-.02,y-.018,y+.018,z+.972,z+1.008);
 });
 // 盡頭布幕
 function curtain(x0,x1,z){ const w=x1-x0,n=Math.ceil(w*34),g=new THREE.PlaneGeometry(w,SOF-.02,n,1),p=g.attributes.position;
   for(let i=0;i<p.count;i++){ const x=p.getX(i); p.setZ(i,Math.sin(x*21)*.07+Math.sin(x*47+1)*.02); } g.computeVertexNormals();
   const q=new THREE.Mesh(g,M.drape); q.position.set((x0+x1)/2,SOF/2,-z); back.add(q); }
+// E 門與沙發之間的走道,入口用黑布幕整片遮住
+curtain(XL,GX,Z1+.14);
+box(back,M.wood,XL-.9,XL,0,SOF,Z1,GZ); box(back,M.wood,GX,GX+.3,0,SOF,Z1+.3,GZ); box(back,M.walnut,XL,GX,0,SOF,GZ,GZ+.2);
+box(back,M.black,GX-.04,GX,0,SOF,Z1-.01,Z1+.3);
 curtain(XL,-7.95,Z0+.12); curtain(-5.8,TX,Z0+.12);
 
 /* ---------- 地板(挖出手扶梯開口) ---------- */
@@ -364,12 +369,12 @@ const slab=(m,x0,x1,z0,z1)=>box(floor,m,x0,x1,-.3,0,z0,z1);
 slab(M.plank,XL-.8,-6.6,Z0,Z1);
 slab(M.tile,-6.6,PIT.x0,Z0,Z1);
 slab(M.tile,PIT.x0,XR,Z0,PIT.z0); slab(M.tile,PIT.x0,PIT.x1,PIT.z1,Z1);
-slab(M.tile,XL,XR,ZB,Z0);
+slab(M.tile,XL,XR,ZB,Z0); slab(M.tile,XL,GX+.3,Z1,GZ);
 // 木地板的紋路要沿走廊方向
 floor.children[0].geometry.attributes.uv.array.forEach((v,i,a)=>{ if(i%2===0){ const t=a[i]; a[i]=a[i+1]; a[i+1]=t; } });
-box(floor,M.granite,-5.6,-.2,0,.008,4.7,PIT.z0);
+box(floor,M.granite,-5.6,-.2,0,.008,PIT.z0-2.2,PIT.z0);
 for(const[a,b]of DOORS) pool(floor,XL+.9,(a+b)/2,4.2,4.4,.012);
-pool(floor,-3.6,1,7,9,.012);
+pool(floor,-3.6,12.5,6.5,7,.012);
 
 /* 開口內部與下層 */
 const pit=group();
@@ -393,20 +398,20 @@ function glassRun(x0,z0,x1,z1,n){
   box(rails,M.steel,x0-.03,x1+.03,H,H+.045,z0-.03,z1+.03);
   box(rails,M.steel,x0-.05,x1+.05,0,.09,z0-.05,z1+.05);
 }
-glassRun(PIT.x0-.08,PIT.z0,PIT.x0-.08,PIT.z1+.08,14);
+glassRun(PIT.x0-.08,PIT.z0,PIT.x0-.08,PIT.z1+.08,8);
 glassRun(-.92,PIT.z0,PIT.x1,PIT.z0,1);
 glassRun(PIT.x0-.08,PIT.z1+.08,PIT.x1,PIT.z1+.08,4);
 
 /* ---------- 手扶梯 ---------- */
-const ESC={a:7.2,b:8.7,c:8.7+PIT.d/Math.tan(Math.PI/6),e:19.2};
+const E0=10.6, ESC={a:7.2+E0,b:8.7+E0,c:8.7+E0+PIT.d/Math.tan(Math.PI/6),e:19.2+E0};   // E0:手扶梯起點的位移
 const surf=z=>z<ESC.b?0:z>ESC.c?-PIT.d:-(z-ESC.b)*Math.tan(Math.PI/6);
 const steps=[];
 function escalator(x0,x1,dir){
   const g=group(), pts=[],R=.36,T=1.02,D=PIT.d;
-  for(let i=0;i<=14;i++){ const t=-Math.PI/2-i/14*Math.PI; pts.push([6.98+Math.cos(t)*R,T-R+Math.sin(t)*R]); }
-  for(let z=7.3;z<ESC.e-.3;z+=.3){ const s=(surf(z-.25)+surf(z)+surf(z+.25))/3; pts.push([z,s+T]); }
+  for(let i=0;i<=14;i++){ const t=-Math.PI/2-i/14*Math.PI; pts.push([6.98+E0+Math.cos(t)*R,T-R+Math.sin(t)*R]); }
+  for(let z=7.3+E0;z<ESC.e-.3;z+=.3){ const s=(surf(z-.25)+surf(z)+surf(z+.25))/3; pts.push([z,s+T]); }
   for(let i=0;i<=14;i++){ const t=Math.PI/2-i/14*Math.PI; pts.push([ESC.e+Math.cos(t)*R,-D+T-R+Math.sin(t)*R]); }
-  const path=[]; for(let z=7;z<=ESC.e+.01;z+=.3) path.push(z);
+  const path=[]; for(let z=7+E0;z<=ESC.e+.01;z+=.3) path.push(z);
   for(const x of[x0,x1]){
     const curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(x,p[1],-p[0])),false,'centripetal');
     const t=new THREE.Mesh(new THREE.TubeGeometry(curve,220,.042,8),M.rubber); g.add(t);
@@ -419,7 +424,7 @@ function escalator(x0,x1,dir){
     for(let i=path.length-1;i>=0;i--) k.lineTo(path[i],surf(path[i])-.55);
     const sk=new THREE.Mesh(new THREE.ExtrudeGeometry(k,{depth:.13,bevelEnabled:false}),M.steel); sk.rotation.y=Math.PI/2; sk.position.x=x-.065; g.add(sk);
   }
-  box(g,M.steel,x0,x1,-.05,.015,6.55,7.35); box(g,M.steel,x0,x1,-D,-D+.02,ESC.e-.2,ESC.e+.7);
+  box(g,M.steel,x0,x1,-.05,.015,6.55+E0,7.35+E0); box(g,M.steel,x0,x1,-D,-D+.02,ESC.e-.2,ESC.e+.7);
   // 梯級
   const n=Math.floor((ESC.e-ESC.a)/.4), w=x1-x0-.16, geo=new THREE.BoxGeometry(w,.34,.398);
   const uv=geo.attributes.uv; for(let i=0;i<24;i++) uv.setXY(i,uv.getX(i)*w,uv.getY(i)*.4);
@@ -435,8 +440,8 @@ moveSteps(0);
 
 /* ---------- 陳設 ---------- */
 const props=group();
-box(props,M.totem,-3.16,-2.8,.05,1.62,6.02,6.3); box(props,M.totem,-3.2,-2.76,0,.05,5.98,6.34);
-box(props,M.cream,-3.165,-2.795,.62,1.3,6.015,6.305); box(props,M.totem,-3.08,-2.88,1.62,1.75,6.06,6.26);
+box(props,M.totem,-3.16,-2.8,.05,1.62,16.62,16.9); box(props,M.totem,-3.2,-2.76,0,.05,16.58,16.94);
+box(props,M.cream,-3.165,-2.795,.62,1.3,16.615,16.905); box(props,M.totem,-3.08,-2.88,1.62,1.75,16.66,16.86);
 // 圓角平面往上擠出;p 為平面輪廓點 [x,z]
 function puff(m,p,y0,y1,x,z,rot=0,bev=.07){
   const s=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1])));
@@ -482,6 +487,7 @@ function plant(x,z,s=1){
 
 /* ---------- 天花:層層內縮的燈槽 ---------- */
 const ceil=group();
+box(ceil,M.black,XL,GX,SOF,SOF+.1,Z1,GZ); box(ceil,M.panel,(XL+GX)/2-.04,(XL+GX)/2+.04,SOF-.02,SOF,Z1+.8,GZ-.5);
 function ring(i0,y0,i1,y1,m){  // 沿三邊內縮的斜面;窗側留給挑高空間
   const c=(i,y)=>[[XL+i,y,-Z0-i],[XR,y,-Z0-i],[XR,y,-Z1+i],[XL+i,y,-Z1+i]], a=c(i0,y0), b=c(i1,y1), pos=[],uv=[],idx=[];
   for(const k of[0,2,3]){ const n=(k+1)%4,o=pos.length/3; pos.push(...a[k],...a[n],...b[n],...b[k]); uv.push(0,1,1,1,1,0,0,0); idx.push(o,o+1,o+2,o,o+2,o+3); }
@@ -523,7 +529,7 @@ box(ceil,lit('#1c0f07'),XL+S-.3,XL+S-.27,SOF+.17,2*SOF-1.1,Z0,Z1);
 function spots(x,z,turn){ const g=group(ceil); g.position.set(x,0,-z); if(turn) g.rotation.y=PI/2;
   box(g,M.black,-.17,.17,SOF-.012,SOF+.004,-.32,.32);
   for(const s of[-.15,.15]){ const d=new THREE.Mesh(new THREE.CircleGeometry(.09,20),M.lamp); d.rotation.x=PI/2; d.position.set(0,SOF-.016,s); g.add(d); } }
-for(let z=-4.8;z<41;z+=4.85) spots(XL+1.1,z);
+for(let z=2.3;z<41;z+=4.85) spots(XL+1.1,z);
 for(let x=-6;x<XS-.6;x+=2.6) spots(x,Z1-1.05,true);
 
 /* ---------- E 廳(live house 內部) ----------
@@ -740,12 +746,12 @@ const crowdD=crowd.clone(true); crowdD.rotation.y=Math.PI; crowdD.position.set(-
 let show=false; function setShow(w){ show=w; relight.forEach(f=>f(w)); label(); }
 /* ---------- 燈光:先用整個場景烤一張環境光,再補幾盞暖燈 ---------- */
 const hemi=new THREE.HemisphereLight('#fff0dc','#b09878',1.15); scene.add(hemi); const pts=[];
-for(const[x,y,z,i]of[[-7.4,3.6,4,13],[-7.2,3.6,16,13],[-7,3.6,30,13],[-5.8,3.4,37,9],[-1,3.4,1,6],[-3,-1.5,17,11],[-7.2,3.5,-5.8,11]]){ const l=new THREE.PointLight('#ffd9a6',i,16,1.7); l.position.set(x,y,-z); scene.add(l); pts.push(l); }
+for(const[x,y,z,i]of[[-7.4,3.6,12,13],[-7.2,3.6,21,13],[-7,3.6,30,13],[-5.8,3.4,37,9],[-1.4,3.4,12,6],[-3,-1.5,26,11],[-7.2,3.5,4.8,11]]){ const l=new THREE.PointLight('#ffd9a6',i,16,1.7); l.position.set(x,y,-z); scene.add(l); pts.push(l); }
 const pm=new THREE.PMREMGenerator(renderer); let envRT=null;
-const sun=[]; for(const z of[10,20,29]){ const l=new THREE.PointLight('#f4f7ff',0,18,1.4); l.position.set(-3.6,5,-z); scene.add(l); sun.push(l); }
+const sun=[]; for(const z of[17,23,29]){ const l=new THREE.PointLight('#f4f7ff',0,18,1.4); l.position.set(-3.6,5,-z); scene.add(l); sun.push(l); }
 function bake(k){
   hall.visible=hallD.visible=false; lobby.visible=true;
-  scene.environment=null; scene.position.set(-XC,-2.2,12); scene.updateMatrixWorld(true);
+  scene.environment=null; scene.position.set(-XC-2,-2.2,25); scene.updateMatrixWorld(true);
   const e=pm.fromScene(scene,.01,.1,120); envRT?.dispose(); envRT=e;
   scene.position.set(0,0,0); scene.updateMatrixWorld(true); scene.environment=e.texture;
   for(const n in M) if(M[n].isMeshStandardMaterial) M[n].envMapIntensity=k;
@@ -769,7 +775,7 @@ function setTone(t){
 
 /* ---------- 地面反射 ---------- */
 const sh=new THREE.Shape([[XL,ZB],[XR,ZB],[XR,Z1],[XL,Z1]].map(p=>new THREE.Vector2(...p)));
-sh.holes.push(new THREE.Path([[-5.6,4.7],[-5.6,PIT.z0],[PIT.x0,PIT.z0],[PIT.x0,PIT.z1],[XR-.01,PIT.z1],[XR-.01,PIT.z0],[-.2,PIT.z0],[-.2,4.7]].map(p=>new THREE.Vector2(...p))));
+sh.holes.push(new THREE.Path([[-5.6,PIT.z0-2.2],[-5.6,PIT.z0],[PIT.x0,PIT.z0],[PIT.x0,PIT.z1],[XR-.01,PIT.z1],[XR-.01,PIT.z0],[-.2,PIT.z0],[-.2,PIT.z0-2.2]].map(p=>new THREE.Vector2(...p))));
 const mirror=new Reflector(new THREE.ShapeGeometry(sh),{textureWidth:1024,textureHeight:1024,multisample:0,clipBias:.002,shader:{
   name:'GlossFloor',uniforms:{plank:{value:1},color:{value:null},tDiffuse:{value:null},textureMatrix:{value:null}},
   vertexShader:`uniform mat4 textureMatrix; varying vec4 vUv; varying vec3 vW; void main(){ vUv=textureMatrix*vec4(position,1.); vec4 w=modelMatrix*vec4(position,1.); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
@@ -788,7 +794,7 @@ setTone('warm'); setShow(false);
 
 /* ---------- 相機與操作 ---------- */
 const cam=new THREE.PerspectiveCamera(42,1,.08,160);
-const HOME={p:[-.65,1.55,.9],yaw:.51,pitch:.07,fov:1}, TV={p:[-6,1.6,-12.5],yaw:Math.PI+.07,pitch:.06,fov:1}, PA={p:[-19.9,2.25,-24.15],yaw:.03,pitch:.01,fov:19}, DHALL={p:[-18.8,1.7,-12.6],yaw:Math.PI+.12,pitch:.1,fov:20}, STAGE={p:[-21.3,1.45,-56.3],yaw:Math.PI+.07,pitch:-.13,fov:10}, LIFT={p:[-8.9,1.6,1],yaw:-2.33,pitch:.05,fov:14}, LOUNGE={p:[-2.7,1.5,-40.6],yaw:Math.PI-.6,pitch:0,fov:16},
+const HOME={p:[-.65,1.55,-9.7],yaw:.51,pitch:.07,fov:1}, TV={p:[-6,1.6,-23.1],yaw:Math.PI+.07,pitch:.06,fov:1}, PA={p:[-19.9,2.25,-24.15],yaw:.03,pitch:.01,fov:19}, DHALL={p:[-18.8,1.7,-12.6],yaw:Math.PI+.12,pitch:.1,fov:20}, STAGE={p:[-21.3,1.45,-56.3],yaw:Math.PI+.07,pitch:-.13,fov:10}, LIFT={p:[-8.9,1.6,-9.6],yaw:-2.33,pitch:.05,fov:14}, LOUNGE={p:[-2.7,1.5,-40.6],yaw:Math.PI-.6,pitch:0,fov:16},
   WINDOW={p:[-7.9,1.55,-38.6],yaw:Math.PI+.42,pitch:.02,fov:14}, SHELF={p:[-9.2,1.5,-36.6],yaw:-Math.PI/2-.03,pitch:.03,fov:14};
 let fovAdd=0;  // 沙發視角用較廣的鏡頭
 let yaw=HOME.yaw,pitch=HOME.pitch, mode='walk', fly=null;
@@ -796,10 +802,10 @@ const pos=new THREE.Vector3(...HOME.p), goal=pos.clone(); let gy=yaw,gp=pitch;
 const orbit=new OrbitControls(cam,view); orbit.enabled=false; orbit.enableDamping=true; orbit.dampingFactor=.08; orbit.minDistance=4; orbit.maxDistance=70; orbit.maxPolarAngle=1.5;
 const clamp=THREE.MathUtils.clamp;
 // 不能走進去的範圍:手扶梯開口、櫃檯、沙發區
-const BLOCK=[[PIT.x0-.45,XR+1,6.1,PIT.z1+.45],[-4.9,-1.4,31,33.9],[-7,-2.4,39,43],[-6,-2.1,35.3,37.6],[XS-.9,9,ZS-.4,50],[XR-.45,9,-20,50],[TX-.45,9,Z0-.35,ZT+.5],[-6.2,-4,Z0-.3,Z0+.5],[-11,-7.5,Z0-.3,Z0+1.8],[-11,-8.4,Z0+1.5,Z0+2.9]];
+const BLOCK=[[PIT.x0-.45,XR+1,PIT.z0-.8,PIT.z1+.45],[-4.9,-1.4,31,33.9],[-7,-2.4,39,43],[-6,-2.1,35.3,37.6],[XS-.9,9,ZS-.4,50],[XR-.45,9,-20,50],[TX-.45,9,Z0-.35,ZT+.5],[-6.2,-4,Z0-.3,Z0+.5],[-11,-7.5,Z0-.3,Z0+1.8],[-11,-8.4,Z0+1.5,Z0+2.9]];
 // 可站立的範圍:走廊、E 門通道、E 廳平面、側階梯、舞台
-const ROOM=[[XL+.6,XR-.6,ZB+.5,Z1-.6],...[...EDOOR,...DDOOR].map(([a,b])=>[XL-1.8,XL+.7,a+.35,b-.35]), [HX0+.7,HX1-.5,DS+1.95,DB-.5],[-13.9,-12.4,DS-.5,DS+2.1],[HX0+.7,HX1-.5,DZ1+1.6,DS-.35],[HX0+.7,HX1-.5,HZ0+.5,SZ-1.9],[-13,HX1-.5,SZ-2,SZ+.5],[HX0+.7,HX1-.5,SZ+.35,HZ1-.6]];
-const HBLOCK=[[HX1-1.2,0,DS+.9,5],[-13.5,0,8.9,11.3],[HX0,-26.3,-5.6,-4.7],[-14.7,0,-5.6,-4.7],[-22.6,-19.2,DS-1.4,DS-.4],[-24,-16.5,25.2,26.9],[HX0,HX0+3.9,52,52.8],[HX1-3.9,0,52,52.8],[-22.5,-18.5,54.9,58],[-27,-24,55.8,57],[-17.2,-14,55.8,57]], CROWD=[-29.3,-13.2,27.2,48.6], CROWDD=[-29.3,-13.2,-1.7,19.9];
+const ROOM=[[XL+.5,GX-.35,Z1-.8,GZ-.5],[XL+.6,XR-.6,ZB+.5,Z1-.6],...[...EDOOR,...DDOOR].map(([a,b])=>[XL-1.8,XL+.7,a+.35,b-.35]), [HX0+.7,HX1-.5,DS+1.95,DB-.5],[-13.9,-12.4,DS-.5,DS+2.1],[HX0+.7,HX1-.5,DZ1+1.6,DS-.35],[HX0+.7,HX1-.5,HZ0+.5,SZ-1.9],[-13,HX1-.5,SZ-2,SZ+.5],[HX0+.7,HX1-.5,SZ+.35,HZ1-.6]];
+const HBLOCK=[[HX1-1.2,HX1+.1,DS+.9,5],[-13.5,HX1+.1,8.9,11.3],[HX0,-26.3,-5.6,-4.7],[-14.7,HX1+.1,-5.6,-4.7],[-22.6,-19.2,DS-1.4,DS-.4],[-24,-16.5,25.2,26.9],[HX0,HX0+3.9,52,52.8],[HX1-3.9,HX1+.1,52,52.8],[-22.5,-18.5,54.9,58],[-27,-24,55.8,57],[-17.2,-14,55.8,57]], CROWD=[-29.3,-13.2,27.2,48.6], CROWDD=[-29.3,-13.2,-1.7,19.9];
 const within=(b,x,z)=>x>b[0]&&x<b[1]&&-z>b[2]&&-z<b[3];
 const base=(x,z)=>ROOM.some(b=>within(b,x,z));
 const can=(x,z)=>base(x,z)&&!BLOCK.some(b=>within(b,x,z))&&!HBLOCK.some(b=>within(b,x,z))&&!(crowd.visible&&(within(CROWD,x,z)||within(CROWDD,x,z)));
@@ -848,7 +854,7 @@ function setMode(m){
   if(m===mode) return; mode=m;
   $('walk').setAttribute('aria-pressed',m==='walk'); $('over').setAttribute('aria-pressed',m==='over');
   ptr.clear(); orbit.enabled=m==='over'; ceil.visible=hallTop.visible=hallTopD.visible=cityPlane.visible=sky.visible=m==='walk'; view.classList.remove('drag');
-  if(m==='over'){ const k=cam.aspect<1?1.7:1; cam.position.set(XC+13*k,15*k,-13+17*k); orbit.target.set(XC-1,0,-14); orbit.update(); }
+  if(m==='over'){ const k=cam.aspect<1?1.7:1; cam.position.set(XC+13*k,15*k,-17+17*k); orbit.target.set(XC-1,0,-20); orbit.update(); }
   else for(const w of[wallL,wallR,wallF,wallB]) w.visible=true;
   showTip();
 }
