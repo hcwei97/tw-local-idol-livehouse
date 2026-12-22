@@ -1,30 +1,225 @@
-<html>
-  <head>
-     <meta charset="utf-8">
-     <TITLE>地下偶像場地模型</TITLE>
-     <style type="text/css">
-       #display_area  {
-          background-color:#DDDDDD;
-          position:fixed;
-          top:0%;
-          bottom:1%;
-          left:0%;
-          right:0%;
-       }
-     </style>
- </head>
-  <body>
-    <div id="display_area">
-      
-         <br><a href="mondog.html" target="_blank"><font size=6 color="black">
-            微風6樓 月狗 (MOONDOG)
-        </font></a>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地下偶像場地模型</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&display=swap">
+<style>
+  :root {
+    --haze: #2438b8;
+    --hall: #101a5c;
+    --crowd: #070b30;
+    --text: #ffffff;
+    --soft: #c3ccff;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    background: var(--hall) linear-gradient(var(--haze), var(--hall) 75%);
+    color: var(--text);
+    font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+  }
+  header, .venues { padding-inline: clamp(20px, 5vw, 80px); }
+  header { padding-top: clamp(24px, 4.5vh, 48px); }
+  h1 { font-size: clamp(20px, 2vw, 28px); font-weight: 700; }
+  header p { margin-top: 6px; font-size: 16px; color: var(--soft); }
 
-        <br><a href="jackstudio.html" target="_blank"><font size=6 color="black">
-            杰克音樂
-        </font></a>
-      
-    </div>
-  </body>
-</HTML>
+  .venues {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: clamp(20px, 4vh, 48px);
+  }
+  .venues a {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: clamp(18px, 2.5vw, 40px);
+    width: fit-content;
+    max-width: 100%;
+    padding-block: clamp(8px, 1.2vh, 14px);
+    color: inherit;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* 每個場地的應援色螢光棒 */
+  .venues a::before {
+    content: "";
+    flex: none;
+    width: clamp(9px, .9vw, 14px);
+    height: clamp(48px, min(7vw, 10vh), 96px);
+    border-radius: 99px;
+    background: var(--c);
+    transform: rotate(18deg);
+    transition: transform .25s, box-shadow .25s;
+  }
+  .name {
+    font: 400 clamp(46px, min(8.4vw, 12.5vh), 124px)/1.12 "Dela Gothic One", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    transition: color .2s;
+  }
+  .note { font-size: clamp(16px, 1.5vw, 21px); line-height: 1.5; color: var(--soft); }
+  .note span { display: block; }
+  .venues a:hover .name, .venues a:focus-visible .name, .venues a:active .name { color: var(--c); }
+  .venues a:hover::before, .venues a:focus-visible::before, .venues a:active::before {
+    transform: none;
+    box-shadow: 0 0 28px var(--c);
+  }
+  .venues a:focus-visible { outline: 3px solid var(--c); outline-offset: 6px; border-radius: 6px; }
 
+  #crowd { display: block; width: 100%; height: clamp(150px, 28vh, 320px); }
+
+  @media (max-width: 560px) {
+    .venues a { padding-block: 12px; }
+    .name { font-size: clamp(42px, 15vw, 64px); }
+    .note { flex-basis: 100%; padding-left: 27px; }
+    .note span { display: inline; margin-right: .6em; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <header>
+    <h1>地下偶像場地模型</h1>
+    <p>選一個場地，開啟 3D 場景</p>
+  </header>
+
+  <!-- 新增場地：複製一組 <li>，改連結、名稱和應援色 --c 即可，台下的螢光棒會自動跟著變色 -->
+  <ul class="venues">
+    <li><a href="mondog.html" target="_blank" rel="noopener" style="--c:#ffd93b">
+      <span class="name">月狗</span>
+      <span class="note"><span>MOONDOG</span><span>微風6樓</span></span>
+    </a></li>
+    <li><a href="jackstudio.html" target="_blank" rel="noopener" style="--c:#ff7eb6">
+      <span class="name">杰克音樂</span>
+    </a></li>
+    <li><a href="mscspace.html" target="_blank" rel="noopener" style="--c:#5cf0d0">
+      <span class="name">時藝劇場</span>
+    </a></li>
+  </ul>
+
+  <canvas id="crowd" aria-hidden="true"></canvas>
+
+<script>
+(() => {
+  const canvas = document.getElementById('crowd');
+  const ctx = canvas.getContext('2d');
+  const links = [...document.querySelectorAll('.venues a')];
+  const colors = links.map(a => a.style.getPropertyValue('--c').trim());
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const CROWD = getComputedStyle(document.documentElement).getPropertyValue('--crowd').trim();
+  const ROWS = 5;
+  let W = 0, H = 0, fans = [], active = -1, changedAt = -1e9, originX = 0, raf = 0;
+
+  // 預先畫好每種顏色的發光螢光棒，動畫時只要貼圖
+  const sprites = colors.map(c => {
+    const s = document.createElement('canvas');
+    s.width = 120; s.height = 240;
+    const g = s.getContext('2d');
+    g.lineCap = 'round';
+    g.shadowColor = c;
+    g.strokeStyle = c;
+    g.lineWidth = 17;
+    for (const blur of [42, 18]) {
+      g.shadowBlur = blur;
+      g.beginPath(); g.moveTo(60, 60); g.lineTo(60, 180); g.stroke();
+    }
+    g.shadowBlur = 0;
+    g.strokeStyle = 'rgba(255,255,255,.75)';
+    g.lineWidth = 6;
+    g.beginPath(); g.moveTo(60, 64); g.lineTo(60, 176); g.stroke();
+    return s;
+  });
+
+  function build() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w === W && h === H) return;
+    W = w; H = h;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = W * dpr; canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fans = [];
+    for (let r = 0; r < ROWS; r++) {
+      const near = r / (ROWS - 1);
+      const size = H * (.13 + .17 * near);           // 頭部間距，越前排越大
+      const y = H * (.46 + .5 * near);
+      for (let x = -size * Math.random(); x < W + size; x += size * (.95 + Math.random() * .4)) {
+        const own = Math.floor(Math.random() * colors.length);
+        fans.push({
+          x, y: y + (Math.random() - .5) * size * .3, size, own, from: own, to: own,
+          side: Math.random() < .5 ? -1 : 1,
+          phase: Math.random() * .7, lean: (Math.random() - .5) * .25
+        });
+      }
+    }
+    draw(performance.now());
+  }
+
+  function draw(now) {
+    ctx.clearRect(0, 0, W, H);
+    const beat = still.matches ? 0 : now / 1000 * Math.PI * 1.1;
+    for (const f of fans) {
+      const s = f.size;
+      const angle = f.lean + Math.sin(beat + f.phase) * .3;
+      const hx = f.x + f.side * s * .42, hy = f.y - s * .55;
+      // 顏色從滑鼠所在位置往兩側傳開
+      const wait = still.matches ? 0 : Math.abs(f.x - originX) / W * 500;
+      const k = still.matches ? 1 : Math.max(0, Math.min(1, (now - changedAt - wait) / 180));
+      f.mix = k;
+
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.rotate(angle);
+      const sh = s * 1.5, sw = sh / 2;
+      if (k < 1) { ctx.globalAlpha = 1 - k; ctx.drawImage(sprites[f.from], -sw / 2, -sh * .8, sw, sh); }
+      if (k > 0) { ctx.globalAlpha = k; ctx.drawImage(sprites[f.to], -sw / 2, -sh * .8, sw, sh); }
+      ctx.restore();
+
+      ctx.fillStyle = ctx.strokeStyle = CROWD;
+      ctx.lineCap = 'round';
+      ctx.lineWidth = s * .15;
+      ctx.beginPath(); ctx.moveTo(f.x + f.side * s * .36, f.y + s * .5); ctx.lineTo(hx, hy); ctx.stroke();
+      ctx.beginPath(); ctx.arc(f.x, f.y, s * .27, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(f.x, f.y + s * .85, s * .52, s * .58, 0, 0, 7); ctx.fill();
+    }
+  }
+
+  function setActive(i, x) {
+    if (i === active) return;
+    for (const f of fans) {
+      if (f.mix >= .5) f.from = f.to;
+      f.to = i < 0 ? f.own : i;
+    }
+    active = i; originX = x; changedAt = performance.now();
+    if (still.matches) draw(changedAt);
+  }
+
+  links.forEach((a, i) => {
+    const mid = () => { const r = a.getBoundingClientRect(); return r.left + r.width / 2; };
+    a.addEventListener('pointerenter', e => setActive(i, e.clientX));
+    a.addEventListener('pointerleave', e => setActive(-1, e.clientX));
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) setActive(i, mid()); });
+    a.addEventListener('blur', () => setActive(-1, mid()));
+  });
+
+  function loop(now) { draw(now); raf = requestAnimationFrame(loop); }
+  function start() {
+    cancelAnimationFrame(raf);
+    if (still.matches) draw(performance.now()); else raf = requestAnimationFrame(loop);
+  }
+  new ResizeObserver(build).observe(canvas);
+  still.addEventListener('change', start);
+  build();
+  start();
+})();
+</script>
+</body>
+</html>
