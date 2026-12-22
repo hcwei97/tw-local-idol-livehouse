@@ -600,7 +600,7 @@ hb('#0c0a09',HX0,HX0+3.7,SH,HH,SZ+2.3,SZ+2.4,'bs',H2); hb('#0c0a09',HX1-3.7,HX1,
 for(let z=30;z<49;z+=3) hb(BLK,HX0+2.6,HX1-2.6,6.9,7.1,z,z+.2,'dbs',H2);
 for(const x of[-24.5,-20.5,-16.5]) hb(BLK,x,x+.2,6.75,6.9,28,49,'dlr',H2);
 /* 地板與舞台 */
-const hallFloor=[]; { const f=hacc(); hb('#2b2420',HX0,XL-.78,-.01,0,HZ0,SZ,'u',f); hallFloor.push(hmesh(f,hall)); const g=hacc(); hb('#241b17',HX0,HX1,SH-.01,SH,SZ,HZ1,'u',g); hallFloor.push(hmesh(g,hall)); }
+const hallFloor=[]; { const f=hacc(); LH=HL.map(l=>l[3][0]<1?l:[l[0],l[1],l[2],[1,.93,.86],l[4]*.9,l[5]]); hb('#b3a498',HX0,XL-.78,-.01,0,HZ0,SZ,'u',f); LH=HL; hallFloor.push(hmesh(f,hall)); const g=hacc(); hb('#241b17',HX0,HX1,SH-.01,SH,SZ,HZ1,'u',g); hallFloor.push(hmesh(g,hall)); }
 hb(BLK,HX0,HX1,0,SH,SZ,SZ+.01,'b'); for(let x=HX0+1.2;x<HX1;x+=1.2) hb('#0b0908',x,x+.012,SH,SH+.002,SZ,HZ1,'u');
 hb('#3a302a',HX0,HX1,SH-.05,SH+.004,SZ-.01,SZ+.05);
 for(let k=0;k<5;k++) hb('#2f2723',-13.1,HX1-.05,0,SH*(k+1)/5.5,SZ-1.8+k*.36,SZ);                 // 側邊階梯
@@ -723,7 +723,8 @@ LS=[[-20.5,6.2,-8.2,[.62,.70,1],2.6,8],[-20.5,3,-6.2,[.72,.78,1],.9,7],[-20.5,5.
   // 地板:淺灰褐織紋地毯
   const cp=canvasTex(512,512,(g,w,h)=>{ g.fillStyle='#efe6dc'; g.fillRect(0,0,w,h); for(let i=0;i<9000;i++){ g.fillStyle=rnd()<.6?`rgba(110,92,78,${.08+rnd()*.22})`:`rgba(255,250,244,${.1+rnd()*.3})`; const s=rnd()<.5; g.fillRect(rnd()*w,rnd()*h,s?6+rnd()*16:2,s?2:6+rnd()*16); } },2.4,2.4);
   const f=hacc(); hb('#b3a498',HX0,XL-.78,-.01,0,DS,DB,'u',f); const fm=hmesh(f,hallD); fm.material=new THREE.MeshBasicMaterial({vertexColors:true,map:cp});
-  { const uv=[]; for(let i=0;i<f.p.length;i+=3) uv.push(f.p[i],f.p[i+2]); fm.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); }
+  hallFloor[0].material=fm.material;      // E 廳用同一款地毯
+  for(const m of[fm,hallFloor[0]]){ const P=m.geometry.attributes.position, uv=[]; for(let i=0;i<P.count;i++) uv.push(P.getX(i),P.getZ(i)); m.geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); }
   const g2=hacc(); hb('#1d1a19',HX0,HX1,SH-.01,SH,DZ1,DS,'u',g2); hallFloorD.push(fm,hmesh(g2,hallD));
   // 天花點點嵌燈
   const S=[]; for(let z=DS+1.2;z<DB-1.8;z+=1.75) for(let x=-26.3;x<-14.4;x+=1.7) S.push([x+(rnd()-.5)*.5,HH-.01,z+(rnd()-.5)*.5]); for(let z=DS+2;z<DB-1;z+=2.3) for(const x of[-12.5,-28.5]) S.push([x,4.94,z]);
