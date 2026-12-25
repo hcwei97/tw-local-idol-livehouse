@@ -465,12 +465,12 @@ light();
 /* ==================== 走動與俯瞰 ==================== */
 const EYE=1.62,W={x:7.4,z:17.4,y:0,yaw:0,pitch:0},O={x:2,y:2,z:-9,r:40,a:.72,e:.72};let mode='walk',roofOff=true,fly=null;
 // yaw=0 朝 -z；正值往左轉
-const VIEWS=[['馬路正面',7.4,17.6,.1,.13],['左側老屋',-7.6,13.4,.02,.13],['紅磚廣場',-4.6,7.0,-.5,.34],['路角',13.2,7.0,1.42,-.1],['巷口',13.4,9.4,.36,.17],['眷村圍牆',12.75,-27.6,Math.PI-.2,.04],['第一戶紅門',14.6,-4.3,1.78,.02],['LED 街側',15.3,-1.0,1.35,.26],['表演廳',2.75,-6.5,.19,.1],['舞台前',-.9,-20.7,-.12,.24],['站上舞台',-.6,-23.2,Math.PI-.12,.02],['俯瞰全區']];
+const VIEWS=[['馬路正面',7.4,17.6,.1,.13],['巷口',13.4,9.4,.36,.17],['第一戶紅門',14.6,-4.3,1.78,.02],['LED 街側',15.3,-1.0,1.35,.26],['表演廳',2.75,-6.5,.19,.1],['站上舞台',-.6,-23.2,Math.PI-.12,.02],['俯瞰全區']];
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const ground=(x,z)=>{let y=0;for(const f of floors)if(x>f[0]&&x<f[1]&&z>f[2]&&z<f[3])y=Math.max(y,f[4]);return y};
 const free=(x,z,y)=>{const r=.2;if(x<-32||x>30||z<-33.5||z>21.6)return false;if(ground(x,z)-y>.36)return false;for(const s of solids)if(x>s[0]-r&&x<s[1]+r&&z>s[2]-r&&z<s[3]+r)return false;return true};
 const setMode=k=>{mode=k;document.body.classList.toggle('orbit',k==='orbit');$('mWalk').setAttribute('aria-pressed',k==='walk');$('mOrbit').setAttribute('aria-pressed',k==='orbit');$('bRoof').hidden=k!=='orbit';roof.visible=!(k==='orbit'&&roofOff);R.shadowMap.needsUpdate=true;
- $('hint').textContent=k==='walk'?(matchMedia('(pointer:coarse)').matches?'拖曳畫面轉頭，左下搖桿移動':'拖曳轉頭，WASD 或方向鍵移動，按住 Shift 慢走'):(matchMedia('(pointer:coarse)').matches?'單指旋轉，雙指縮放與平移':'拖曳旋轉，滾輪縮放，右鍵拖曳平移')};
+ $('hint').textContent=k==='walk'?(matchMedia('(pointer:coarse)').matches?'拖曳畫面轉頭，左下搖桿移動':'拖曳轉頭，WASD 或方向鍵移動，按住 Shift 加速'):(matchMedia('(pointer:coarse)').matches?'單指旋轉，雙指縮放與平移':'拖曳旋轉，滾輪縮放，右鍵拖曳平移')};
 const go=i=>{const v=VIEWS[i];if(v.length<2){setMode('orbit');return}const from={...W};setMode('walk');let dy=v[3]-from.yaw;dy=((dy+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;const to={x:v[1],z:v[2],y:ground(v[1],v[2]),yaw:from.yaw+dy,pitch:v[4]};if(calm||Math.hypot(to.x-from.x,to.z-from.z)<.01)Object.assign(W,to);else fly={t:0,from,to}};
 VIEWS.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v[0];b.onclick=()=>go(i);$('views').append(b)});
 Object.assign(W,{x:VIEWS[0][1],z:VIEWS[0][2],yaw:VIEWS[0][3],pitch:VIEWS[0][4]});
@@ -498,7 +498,7 @@ const step=(r,f)=>{const s=Math.sin(W.yaw),c=Math.cos(W.yaw),dx=r*c-f*s,dz=-r*s-
 let dopen=0,gopen=0;const update=(dt,t)=>{uT.value=t;
  if(mode==='orbit'){const k=dt*14;if(key.KeyW||key.ArrowUp)pan(0,k*30);if(key.KeyS||key.ArrowDown)pan(0,-k*30);if(key.KeyA||key.ArrowLeft)pan(k*30,0);if(key.KeyD||key.ArrowRight)pan(-k*30,0);const c=Math.cos(O.e);cam.position.set(O.x+Math.sin(O.a)*c*O.r,O.y+Math.sin(O.e)*O.r,O.z+Math.cos(O.a)*c*O.r);cam.lookAt(O.x,O.y,O.z)}
  else{if(fly){fly.t=Math.min(1,fly.t+dt/1.1);const e=fly.t*fly.t*(3-2*fly.t);for(const k of ['x','z','y','yaw','pitch'])W[k]=fly.from[k]+(fly.to[k]-fly.from[k])*e;if(fly.t>=1)fly=null}
-  else{const v=(key.ShiftLeft||key.ShiftRight?2.7:5.4)*dt;if(key.KeyQ)W.yaw+=dt*1.6;if(key.KeyE)W.yaw-=dt*1.6;let r=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+J[0],f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-J[1];const l=Math.hypot(r,f);if(l>.05){if(l>1){r/=l;f/=l}step(r*v,f*v)}W.y+=(ground(W.x,W.z)-W.y)*Math.min(1,dt*10)}
+  else{const v=(key.ShiftLeft||key.ShiftRight?10.8:5.4)*dt;if(key.KeyQ)W.yaw+=dt*1.6;if(key.KeyE)W.yaw-=dt*1.6;let r=(key.KeyD||key.ArrowRight?1:0)-(key.KeyA||key.ArrowLeft?1:0)+J[0],f=(key.KeyW||key.ArrowUp?1:0)-(key.KeyS||key.ArrowDown?1:0)-J[1];const l=Math.hypot(r,f);if(l>.05){if(l>1){r/=l;f/=l}const n=Math.ceil(v/.15);for(let i=0;i<n;i++)step(r*v/n,f*v/n)}W.y+=(ground(W.x,W.z)-W.y)*Math.min(1,dt*10)}
   cam.position.set(W.x,W.y+EYE,W.z);cam.rotation.set(W.pitch,W.yaw,0,'YXZ')}
  sky.position.copy(cam.position);
  const near=mode==='walk'&&Math.hypot(W.x+.05,W.z)<3.4?1:0,d0=dopen;dopen+=(near-dopen)*Math.min(1,dt*4);if(Math.abs(d0-dopen)>.0005){doorL.rotation.y=-dopen*1.62;doorR.rotation.y=dopen*1.62}

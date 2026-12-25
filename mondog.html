@@ -2,7 +2,7 @@
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Live house 大廳 3D 場景</title>
-<meta name="claude:search" content="可互動的 3D 室內場景：live house 大廳，有黑色雙開廳門、木牆、挑高落地窗與城市景觀、手扶梯、玻璃欄杆、橘棕色弧形沙發、發光書牆、電視牆、鏡牆、三台電梯的後方走道與燈槽天花。拖曳旋轉視角、右鍵或雙指平移、滾輪與 WASD 移動，可走進 D 廳與 E 廳看舞台與觀眾席，可切換入口、電視牆、電梯、沙發、窗景、書牆、D 廳、E 廳舞台、PA 台九個視角，廳內可切換場燈與演出燈光、暖光與實景色調、俯瞰模式，也能換上自己的看板與電視牆圖片。An interactive 3D music venue lobby walkthrough, interior architectural visualization.">
+<meta name="claude:search" content="可互動的 3D 室內場景：live house 大廳，有黑色雙開廳門、木牆、挑高落地窗與城市景觀、手扶梯、玻璃欄杆、橘棕色弧形沙發、發光書牆、電視牆、鏡牆、三台電梯的後方走道與燈槽天花。拖曳旋轉視角、右鍵或雙指平移、滾輪與 WASD 移動，可走進 D 廳與 E 廳看舞台與觀眾席，可切換入口、窗景、電梯、D 廳、E 廳五個視角，廳內可切換場燈與演出燈光、暖光與實景色調、俯瞰模式。An interactive 3D music venue lobby walkthrough, interior architectural visualization.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500&display=swap">
 <style>
 :root{color-scheme:dark;--panel:rgba(30,19,11,.86);--ink:#fff3dc;--accent:#ffd98a}
@@ -33,22 +33,15 @@ button[aria-pressed=true]{background:var(--accent);color:#2a1a0e;font-weight:500
   <button id="walk" aria-pressed="true">漫遊</button>
   <button id="over" aria-pressed="false">俯瞰</button>
   <button id="tone">色調：暖光</button>
-  <button id="pick">看板圖</button>
-  <button id="picktv">電視圖</button>
   <button id="fans">觀眾：關</button>
   </div><div>
   <button id="home">入口</button>
-  <button id="tv">電視牆</button>
-  <button id="lift">電梯</button>
-  <button id="sofa">沙發</button>
   <button id="window">窗景</button>
-  <button id="shelf">書牆</button>
+  <button id="lift">電梯</button>
   <button id="dhall">D廳</button>
-  <button id="stage">E舞台</button>
-  <button id="pa">E PA台</button>
+  <button id="ehall">E廳</button>
   </div>
 </div>
-<input id="file" type="file" accept="image/*" hidden>
 <div id="msg">正在搭建場景…</div>
 
 <script>
@@ -225,7 +218,7 @@ function paintScreen(img){
   }
   screenTex.needsUpdate=true;
 }
-paintScreen(); document.fonts?.ready.then(()=>{ if(!custom) paintScreen(); }); let custom=false;
+paintScreen(); document.fonts?.ready.then(()=>paintScreen());
 
 /* ---------- 側牆 ---------- */
 const swing=[];   // 會自動打開的廳門
@@ -331,13 +324,10 @@ box(back,M.stone,TX,XR,0,TOP+.1,Z0,ZT);
 // 電視牆:標題帶 + 4×4 拼接螢幕,左側留約一公尺石材到鏡子
 const TV_BOX={x0:-4.84,x1:-.95,y0:.3,y1:3.72,yt:4.38,z:ZT+.1};
 const flat=(m,a,b,c,d,z=TV_BOX.z)=>{ const q=new THREE.Mesh(new THREE.PlaneGeometry(b-a,d-c),m); q.position.set((a+b)/2,(c+d)/2,-z); q.rotation.y=Math.PI; back.add(q); return q; };
-const tvCanvas=document.createElement('canvas'); tvCanvas.width=1024; tvCanvas.height=1074;
-const tvTex=new THREE.CanvasTexture(tvCanvas); tvTex.colorSpace=THREE.SRGBColorSpace; tvTex.anisotropy=8; let tvFull;
 { const{x0,x1,y0,y1,yt,z}=TV_BOX;
   box(back,M.black,x0-.04,x1+.05,y0-.05,yt+.05,ZT,z-.005);
   flat(M.mural,x0,x1,y0,y1);
   flat(new THREE.MeshBasicMaterial({map:canvasTex(1024,174,(g,w,h)=>{ g.fillStyle='#1660a8'; g.fillRect(0,0,w,h); g.fillStyle='#eaf6ff'; g.textAlign='center'; g.textBaseline='middle'; g.font='400 100px "Noto Sans TC",Arial,sans-serif'; g.fillText('Live House',w/2,h/2+6); })}),x0,x1,y1,yt);
-  tvFull=flat(new THREE.MeshBasicMaterial({map:tvTex}),x0,x1,y0,yt,z+.002); tvFull.visible=false;
   for(let i=1;i<4;i++){ const x=x0+i*(x1-x0)/4; box(back,M.black,x-.003,x+.003,y0,yt,z+.003,z+.006); }
   for(let i=1;i<4;i++){ const y=y0+i*(yt-y0)/4; box(back,M.black,x0,x1,y-.003,y+.003,z+.003,z+.006); }
   for(const x of[x0-.02,x1+.12]){ box(back,M.black,x-.09,x+.09,3.35,3.68,ZT+.1,ZT+.36); box(back,M.black,x-.02,x+.02,3.2,3.35,ZT+.14,ZT+.2); }   // 兩側小喇叭
@@ -604,7 +594,6 @@ const hallFloor=[]; { const f=hacc(); LH=HL.map(l=>l[3][0]<1?l:[l[0],l[1],l[2],[
 hb(BLK,HX0,HX1,0,SH,SZ,SZ+.01,'b'); for(let x=HX0+1.2;x<HX1;x+=1.2) hb('#0b0908',x,x+.012,SH,SH+.002,SZ,HZ1,'u');
 hb('#3a302a',HX0,HX1,SH-.05,SH+.004,SZ-.01,SZ+.05);
 for(let k=0;k<5;k++) hb('#2f2723',-13.1,HX1-.05,0,SH*(k+1)/5.5,SZ-1.8+k*.36,SZ);                 // 側邊階梯
-for(const[x,z]of[[-20.5,52],[-23.5,51.6],[-17.2,52.2],[-20.3,54.4]]){ hb('#7cffb0',x-.09,x+.09,SH+.002,SH+.005,z,z+.03,'u'); hb('#7cffb0',x-.015,x+.015,SH+.002,SH+.005,z-.07,z+.1,'u'); }
 /* 前排防推欄與披掛的毛巾 */
 hb(BLK,HX0+.6,-13.4,0,.95,48.75,48.8); hb('#4a4643',HX0+.6,-13.4,1.08,1.14,48.55,48.66); for(let x=HX0+.6;x<-13.3;x+=1.22) hb('#3c3835',x,x+.05,0,1.1,48.6,49.3);
 [[-27.4,'#8d8a86'],[-25,'#a33227'],[-22.2,'#d8d2c8'],[-19.6,'#a33227'],[-17,'#6d6a78'],[-14.8,'#c98b3a']].forEach(([x,c])=>hb(c,x,x+.75,.62,1.155,48.67,48.7));
@@ -614,18 +603,6 @@ function wedge(x,z,w=1){ const a=x-w/2,b=x+w/2,y=SH,h=.52,d=.72, F=-z,B=-(z+d);
   poly(H1,[[b,y+.1,B],[a,y+.1,B],[a,y+h,F-.2],[b,y+h,F-.2]],'#3a332e'); poly(H1,[[b,y,B],[a,y,B],[a,y+.1,B],[b,y+.1,B]],'#1d1916');
   for(const[q,s]of[[a,-1],[b,1]]){ const t=[[q,y,F],[q,y,B],[q,y+.1,B],[q,y+h,F-.2],[q,y+h,F]], o=H1.p.length/3, c=colr('#1d1916'); t.forEach(v=>{H1.p.push(...v);bakeV(H1,...v,s,0,0,c)}); for(let i=1;i<4;i++) s>0?H1.i.push(o,o+i,o+i+1):H1.i.push(o,o+i+1,o+i); } }
 for(const x of[-26.4,-24.1,-17.6,-15.3]) wedge(x,SZ+.35);
-/* 麥克風架、效果器盤 */
-function mic(x,z){ hgeo(cyl(.14,.16,.03),x,SH+.015,z,BLK); hgeo(cyl(.012,.012,1.5,8),x,SH+.76,z,'#6a635c'); hgeo(cyl(.022,.014,.16,10),x,SH+1.55,z-.05,'#26221f',-1.1); hgeo(new THREE.SphereGeometry(.033,10,8),x,SH+1.59,z-.13,'#a8a29a'); }
-mic(-20.5,51.5); mic(-24,51.7); mic(-14.9,51.6);
-const PED=['#c8372c','#e2e0da','#2d7f8f','#d6a02f','#3b3b40','#d9d4c8','#8c2f6b','#3f8f4f'];
-for(const[x,z]of[[-15.8,52],[-25.4,52.3]]){ hb('#0d0b0a',x-.55,x+.55,SH,SH+.06,z-.25,z+.25); for(let i=0;i<10;i++){ const a=x-.5+(i%5)*.2,b=z-.2+(i/5|0)*.22; hb(PED[(i*3+(x|0)+40)%8],a,a+.14,SH+.06,SH+.12,b,b+.17); } }
-/* 後方器材:音箱、鼓組 */
-for(const[x,c]of[[-26.2,'#1b1714'],[-24.6,'#1b1714'],[-16.4,'#2b2019'],[-14.8,'#1b1714']]){ hb(c,x-.38,x+.38,SH,SH+.8,56.2,56.6); hb('#5a5048',x-.33,x+.33,SH+.06,SH+.74,56.19,56.2,'b'); hb(c,x-.38,x+.38,SH+.81,SH+1.08,56.22,56.58); hb('#b9a37a',x-.33,x+.33,SH+.9,SH+.99,56.21,56.22,'b'); }
-hb('#221c18',-22.1,-18.9,SH,SH+.3,55.3,57.7);
-{ const y=SH+.3,R='#8c2a20',C='#c9a044',HW='#b9b2a8'; hgeo(cyl(.28,.28,.42,28),-20.5,y+.3,56,R,Math.PI/2); hgeo(cyl(.27,.27,.43,28),-20.5,y+.3,56,'#d9d2c6',Math.PI/2);
-  for(const[a,b,h,r]of[[-20.75,56.15,.78,.16],[-20.28,56.15,.78,.16],[-19.85,56.7,.55,.21],[-21.1,56.75,.62,.18]]){ hgeo(cyl(r,r,.24,24),a,y+h,b,R); hgeo(cyl(r-.01,r-.01,.25,24),a,y+h,b,'#e0dacf'); hgeo(cyl(.01,.01,h,6),a,y+h/2,b,HW); }
-  for(const[a,b,h,r]of[[-21.5,56.3,1.15,.24],[-19.5,56.2,1.2,.26],[-21.45,56.9,.9,.18]]){ hgeo(cyl(r,r,.012,28),a,y+h,b,C,.12); hgeo(cyl(.01,.01,h,6),a,y+h/2,b,HW); }
-  hgeo(cyl(.17,.17,.09,20),-20.5,y+.5,57.1,'#14110f'); hgeo(cyl(.02,.02,.5,8),-20.5,y+.25,57.1,HW); }
 /* 吊掛:線陣列喇叭與燈桁架 */
 for(const x of[-28.6,-12.4]) for(let k=0;k<6;k++) hb('#1c1815',x-.5,x+.5,3.4+k*.36,3.73+k*.36,49.3+k*.03,49.8+k*.03);
 const pars=[];   // x,y,z,序號,是否舞台燈
@@ -795,7 +772,7 @@ setTone('warm'); setShow(false);
 
 /* ---------- 相機與操作 ---------- */
 const cam=new THREE.PerspectiveCamera(42,1,.08,160);
-const HOME={p:[-.65,1.55,-9.7],yaw:.51,pitch:.07,fov:1}, TV={p:[-6,1.6,-23.1],yaw:Math.PI+.07,pitch:.06,fov:1}, PA={p:[-19.9,2.25,-24.15],yaw:.03,pitch:.01,fov:19}, DHALL={p:[-18.8,1.7,-12.6],yaw:Math.PI+.12,pitch:.1,fov:20}, STAGE={p:[-21.3,1.45,-56.3],yaw:Math.PI+.07,pitch:-.13,fov:10}, LIFT={p:[-8.9,1.6,-9.6],yaw:-2.33,pitch:.05,fov:14}, LOUNGE={p:[-2.7,1.5,-40.6],yaw:Math.PI-.6,pitch:0,fov:16},
+const HOME={p:[-.65,1.55,-9.7],yaw:.51,pitch:.07,fov:1}, TV={p:[-6,1.6,-23.1],yaw:Math.PI+.07,pitch:.06,fov:1}, PA={p:[-19.9,2.25,-24.15],yaw:.03,pitch:.01,fov:19}, DHALL={p:[-18.8,1.7,-12.6],yaw:Math.PI+.12,pitch:.1,fov:20}, EAUD={p:[-20.5,1.65,-35],yaw:0,pitch:.06,fov:16}, STAGE={p:[-21.3,1.45,-56.3],yaw:Math.PI+.07,pitch:-.13,fov:10}, LIFT={p:[-8.9,1.6,-9.6],yaw:-2.33,pitch:.05,fov:14}, LOUNGE={p:[-2.7,1.5,-40.6],yaw:Math.PI-.6,pitch:0,fov:16},
   WINDOW={p:[-7.9,1.55,-38.6],yaw:Math.PI+.42,pitch:.02,fov:14}, SHELF={p:[-9.2,1.5,-36.6],yaw:-Math.PI/2-.03,pitch:.03,fov:14};
 let fovAdd=0;  // 沙發視角用較廣的鏡頭
 let yaw=HOME.yaw,pitch=HOME.pitch, mode='walk', fly=null;
@@ -835,16 +812,17 @@ view.addEventListener('pointermove',e=>{
 });
 const up=e=>{ ptr.delete(e.pointerId); pinch=null; if(!ptr.size) view.classList.remove('drag'); };
 view.addEventListener('pointerup',up); view.addEventListener('pointercancel',up);
-view.addEventListener('wheel',e=>{ if(mode!=='walk')return; e.preventDefault(); step(-clamp(e.deltaY*(e.deltaMode?30:1),-150,150)*.008,0); },{passive:false});
+view.addEventListener('wheel',e=>{ if(mode!=='walk')return; e.preventDefault(); const d=e.deltaY||(e.shiftKey?e.deltaX:0); step(-clamp(d*(e.deltaMode?30:1),-150,150)*.008*(e.shiftKey?2.5:1),0); },{passive:false});
 // 雙擊地面走過去
 const ray=new THREE.Raycaster();
 view.addEventListener('dblclick',e=>{ if(mode!=='walk')return; ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},cam); const h=ray.intersectObjects(goal.x<XL-.5?(-goal.z>HZ0-.4?hallFloor:hallFloorD):[floor],true)[0]; if(h){ const o=goal.clone(); goal.set(h.point.x,goal.y,h.point.z); bound(goal,o); hideTip(); } });
 const keys=new Set(), MOVE=['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'];
-addEventListener('keydown',e=>{ if(e.ctrlKey||e.metaKey||e.altKey||!MOVE.includes(e.code))return; keys.add(e.code); e.preventDefault(); });
-addEventListener('keyup',e=>keys.delete(e.code)); addEventListener('blur',()=>keys.clear());
+let fast=false;   // 按住 Shift 加速
+addEventListener('keydown',e=>{ fast=e.shiftKey; if(e.ctrlKey||e.metaKey||e.altKey||!MOVE.includes(e.code))return; keys.add(e.code); e.preventDefault(); });
+addEventListener('keyup',e=>{ fast=e.shiftKey; keys.delete(e.code); }); addEventListener('blur',()=>{ keys.clear(); fast=false; });
 
 const touch=matchMedia('(pointer:coarse)').matches, tip=$('tip');
-const TIPS={walk:touch?'單指拖曳旋轉視角，雙指拖曳平移，雙指開合前進後退，點兩下地面走過去。':'拖曳旋轉視角，右鍵拖曳平移，滾輪或 WASD 移動，雙擊地面走過去。',
+const TIPS={walk:touch?'單指拖曳旋轉視角，雙指拖曳平移，雙指開合前進後退，點兩下地面走過去。':'拖曳旋轉視角，右鍵拖曳平移，滾輪或 WASD 移動（按住 Shift 加速），雙擊地面走過去。',
   over:touch?'單指拖曳環繞，雙指平移與縮放。':'拖曳環繞場景，右鍵拖曳平移，滾輪縮放。'};
 let tipShown=0;
 function showTip(){ tip.textContent=TIPS[mode]; tip.classList.remove('off'); tipShown=performance.now(); }
@@ -861,12 +839,10 @@ function setMode(m){
 }
 $('walk').onclick=()=>setMode('walk'); $('over').onclick=()=>setMode('over');
 function goTo(v,t){ setMode('walk'); goal.set(...v.p); gy=v.yaw+Math.round((gy-v.yaw)/(2*Math.PI))*2*Math.PI; gp=v.pitch; fovAdd=v.fov; if(cam.position.distanceTo(goal)>12){ pos.copy(goal); yaw=gy; pitch=gp; } size(); if(tone!==t) setTone(t); }
-$('home').onclick=()=>goTo(HOME,'warm'); $('tv').onclick=()=>goTo(TV,'real'); $('stage').onclick=()=>{ goTo(STAGE,'real'); setShow(false); }; $('dhall').onclick=()=>{ goTo(DHALL,'real'); setShow(false); }; $('pa').onclick=()=>{ goTo(PA,'real'); setShow(true); }; $('fans').onclick=()=>{ crowd.visible=crowdD.visible=!crowd.visible; $('fans').textContent='觀眾：'+(crowd.visible?'開':'關'); };
-$('lift').onclick=()=>goTo(LIFT,'real'); $('sofa').onclick=()=>goTo(LOUNGE,'real'); $('window').onclick=()=>goTo(WINDOW,'real'); $('shelf').onclick=()=>goTo(SHELF,'real');
+$('home').onclick=()=>goTo(HOME,'warm'); $('window').onclick=()=>goTo(WINDOW,'real');
+$('dhall').onclick=()=>{ goTo(DHALL,'real'); setShow(false); }; $('lift').onclick=()=>goTo(LIFT,'real'); $('ehall').onclick=()=>{ goTo(EAUD,'real'); setShow(false); };
+$('fans').onclick=()=>{ crowd.visible=crowdD.visible=!crowd.visible; $('fans').textContent='觀眾：'+(crowd.visible?'開':'關'); };
 $('tone').onclick=()=>atHall?setShow(!show):setTone(tone==='warm'?'real':'warm');
-let target='sign'; $('pick').onclick=()=>{ target='sign'; $('file').click(); }; $('picktv').onclick=()=>{ target='tv'; $('file').click(); };
-function paintTV(img){ const g=tvCanvas.getContext('2d'),w=tvCanvas.width,h=tvCanvas.height,k=Math.max(w/img.width,h/img.height); g.drawImage(img,(w-img.width*k)/2,(h-img.height*k)/2,img.width*k,img.height*k); tvTex.needsUpdate=true; tvFull.visible=true; }
-$('file').onchange=async e=>{ const f=e.target.files[0]; if(!f)return; const im=new Image(), u=URL.createObjectURL(f); im.onload=()=>{ if(target==='tv') paintTV(im); else{ custom=true; paintScreen(im); } URL.revokeObjectURL(u); }; im.onerror=()=>{ tip.textContent='這個檔案無法當成圖片開啟，請改用 PNG 或 JPG。'; tip.classList.remove('off'); tipShown=performance.now(); }; im.src=u; e.target.value=''; };
 
 /* ---------- 後製與迴圈 ---------- */
 const rt0=new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType,samples:4});
@@ -882,7 +858,7 @@ function frame(now){
   // 畫面太慢就自動降低解析度
   if(raw<.5){ slow=slow*.95+raw*.05; if(slow>.034&&ratio>.8&&T>2){ ratio=Math.max(.75,ratio*.8); slow=.016; size(); } }
   T+=dt; if(!calm){ moveSteps(T); muralTex.offset.x=T*.01; }
-  if(keys.size){ const k=n=>keys.has(n)?1:0, v=dt*4.2;
+  if(keys.size){ const k=n=>keys.has(n)?1:0, v=dt*4.2*(fast?2.5:1);
     if(mode==='walk') step((k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown'))*v,(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft'))*v,(k('KeyE')-k('KeyQ'))*v*.5);
     else{ cam.getWorldDirection(fw); fw.y=0; fw.normalize(); rt.set(-fw.z,0,fw.x); const m=fw.multiplyScalar((k('KeyW')+k('ArrowUp')-k('KeyS')-k('ArrowDown'))*v*2).addScaledVector(rt,(k('KeyD')+k('ArrowRight')-k('KeyA')-k('ArrowLeft'))*v*2); cam.position.add(m); orbit.target.add(m); }
   }
