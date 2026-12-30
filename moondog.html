@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#2a1a0e;color:var(--in
 canvas{display:block}
 #msg{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:#2a1a0e;transition:opacity .6s}
 #msg.off{opacity:0;pointer-events:none}
-.bar{position:fixed;left:0;right:0;margin:auto;width:max-content;bottom:16px;display:flex;flex-direction:column;align-items:center;gap:2px 4px;padding:5px;background:var(--panel);border-radius:14px;max-width:calc(100vw - 16px)}
+.bar{position:fixed;right:16px;top:16px;width:max-content;display:flex;flex-direction:column;align-items:stretch;gap:2px 4px;padding:5px;background:var(--panel);border-radius:14px;max-width:calc(100vw - 16px)}
   .bar div{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
 button{font:inherit;font-size:15px;color:var(--ink);background:none;border:0;border-radius:10px;min-height:42px;padding:0 14px;cursor:pointer;white-space:nowrap}
 button:hover{background:rgba(255,217,138,.14)}
@@ -25,8 +25,8 @@ button[aria-pressed=true]{background:var(--accent);color:#2a1a0e;font-weight:500
 #joy::before{content:"";position:absolute;inset:22px;border-radius:50%;border:1px dashed rgba(255,243,220,.25)}
 #knob{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px;border-radius:50%;background:var(--accent);box-shadow:0 2px 10px rgba(0,0,0,.45);pointer-events:none}
 #joy.on{background:rgba(30,19,11,.75)}
-@media(max-width:900px){#joy{bottom:128px;width:112px;height:112px}#knob{width:48px;height:48px;margin:-24px}}
-@media(min-width:1240px){.bar{flex-direction:row}}
+@media(max-width:900px){#joy{left:16px;bottom:16px;width:116px;height:116px}#knob{width:50px;height:50px;margin:-25px}}
+@media(max-width:740px){.bar{right:8px;top:8px}#tip{left:auto;right:8px;top:112px;max-width:min(300px,calc(100vw - 16px))}}
 @media(max-width:640px){.bar{width:max-content}button{padding:0 5px;font-size:13px}.bar div{gap:0}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -427,7 +427,7 @@ function escalator(x0,x1,dir){
   const im=new THREE.InstancedMesh(geo,M.step,n); im.frustumCulled=false; g.add(im);
   steps.push({im,n,x:(x0+x1)/2,dir});
 }
-escalator(-4.72,-3.4,1); escalator(-2.55,-1.12,-1);
+escalator(-4.72,-3.4,-1); escalator(-2.55,-1.12,1);
 const mtx=new THREE.Matrix4();
 function moveSteps(t){
   for(const s of steps){ for(let i=0;i<s.n;i++){ const k=((i*.4+s.dir*t*.45)%(s.n*.4)+s.n*.4)%(s.n*.4), z=ESC.a+k+.2; mtx.makeTranslation(s.x,surf(z)-.175,-z); s.im.setMatrixAt(i,mtx); } s.im.instanceMatrix.needsUpdate=true; }
