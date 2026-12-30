@@ -1,17 +1,17 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>Live House 3D 場景</title>
-<meta name="claude:search" content="可以走動和旋轉的 3D Live House 展演空間。以第一人稱走進舞台、爵士鼓、音控台與觀眾區，或切換到俯瞰模式繞著整個場地看，還能換燈光和 LED 螢幕畫面。深色室內、暖木地板、紅色柱子。Walkable 3D music venue, virtual tour, stage walkthrough.">
+<meta name="claude:search" content="可以走動和旋轉的 3D Live House 展演空間。以第一人稱走進舞台、爵士鼓、音控台與觀眾區，或切換到俯瞰模式繞著整個場地看，還能切換演出燈光。深色室內、暖木地板、紅色柱子。Walkable 3D music venue, virtual tour, stage walkthrough.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14100d;--ink:#f6ede2;--red:#c4202b;--panel:#1d1713e6;--line:#ffffff2b}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
-button,.file{font:500 15px/1 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;flex:none}
-button:hover,.file:hover{border-color:#ffffff80}
+button{font:500 15px/1 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;flex:none}
+button:hover{border-color:#ffffff80}
 button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-:focus-visible,.file:focus-within{outline:2px solid #fff;outline-offset:2px}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #gl:active{cursor:grabbing}
@@ -19,7 +19,6 @@ button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#f
 #top>*{pointer-events:auto}
 h1{font-size:20px;line-height:1.2;margin:0 8px 0 0;text-shadow:0 1px 6px #000}
 .seg{display:flex}.seg button:first-child{border-radius:6px 0 0 6px}.seg button:last-child{border-radius:0 6px 6px 0;border-left:0}
-.file input{position:absolute;opacity:0;width:1px;height:1px}
 #bot{position:fixed;inset:auto 16px 14px 148px;display:grid;gap:8px;pointer-events:none}
 #hint{margin:0;font-size:14px;text-shadow:0 1px 4px #000,0 0 8px #000}
 #views{display:flex;gap:8px;overflow-x:auto;pointer-events:auto;scrollbar-width:none;padding:3px}
@@ -29,10 +28,9 @@ h1{font-size:20px;line-height:1.2;margin:0 8px 0 0;text-shadow:0 1px 6px #000}
 #load{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-size:18px;padding:24px;text-align:center}
 </style></head><body>
 <canvas id="gl" tabindex="0" aria-label="3D 場景，拖曳旋轉視角，方向鍵或 WASD 移動"></canvas>
-<div id="top"><h1>Live House</h1>
+<div id="top"><h1>杰克音樂</h1>
 <div class="seg"><button id="mWalk" aria-pressed="true">走動</button><button id="mOrbit" aria-pressed="false">俯瞰</button></div>
-<button id="show" aria-pressed="false">演出燈光</button>
-<label class="file">換螢幕圖片<input id="pic" type="file" accept="image/*"></label></div>
+<button id="show" aria-pressed="false">演出燈光</button></div>
 <div id="joy" aria-hidden="true"><i></i></div>
 <div id="bot"><p id="hint"></p><div id="views"></div></div>
 <div id="load">場景載入中…</div>
@@ -60,10 +58,14 @@ const planks=(cols,rows)=>canvasTex(1024,1024,(g,w,h)=>{const s=h/rows;
   g.fillStyle='rgba(0,0,0,.55)';g.fillRect(x+l-2,r*s,2,s);x+=l}
   g.fillStyle='rgba(0,0,0,.5)';g.fillRect(0,r*s,w,2)}});
 const grain=(c,a,n=9000)=>canvasTex(512,512,(g,w,h)=>{g.fillStyle=c;g.fillRect(0,0,w,h);for(let i=0;i<n;i++){g.fillStyle=`rgba(${rnd()<.5?'0,0,0':'255,255,255'},${rr(0,a)})`;g.fillRect(rr(0,w),rr(0,h),rr(1,5),rr(1,4))}});
+const flecks=t=>{const keep=seed,g=t.image.getContext('2d');seed=977;
+ for(let i=0;i<7000;i++){g.fillStyle=`rgba(16,8,3,${rr(.12,.5)})`;g.fillRect(rr(0,1024),rr(0,1024),rr(3,26),rr(.7,2))}
+ for(let i=0;i<70;i++){const x=rr(10,1010),y=rr(10,1010),k=rr(2,5);g.fillStyle='rgba(14,7,3,.6)';g.beginPath();g.ellipse(x,y,k*1.7,k*.7,0,0,7);g.fill();g.strokeStyle='rgba(20,10,4,.3)';g.lineWidth=1;g.beginPath();g.ellipse(x,y,k*3.4,k*1.4,0,0,7);g.stroke()}
+ seed=keep;return t};
 const M=(color,rough=.8,metal=0,o={})=>new T.MeshStandardMaterial({color,roughness:rough,metalness:metal,...o});
 const tiled=(map,size,rough,o={})=>{const m=M(0xffffff,rough,0,{map,...o});m.userData.tile=size;return m};
 const m={
- floor:tiled(planks(['#714a2a','#684224','#7a5230','#5f3b20','#815936','#6e4728'],16),2.2,.42),
+ floor:tiled(flecks(planks(['#6a4526','#5c3a1f','#74502c','#50321b','#7b5530','#644124'],16)),2.2,.4),fascia:tiled(planks(['#45414a','#3a363d','#4e4950','#403b41'],10),1.8,.7),nose:M(0x2c1b13,.55),
  stage:tiled(planks(['#38302f','#443a38','#2d2727','#4c4140'],14),2.2,.5),
  deck:tiled(planks(['#6b5642','#5d4a39','#776049','#524131'],16),2.2,.62),
  riser:M(0x2a2022,.8),
@@ -114,6 +116,61 @@ const H=3.5,floors=[],solids=[];
 const plat=(x0,x1,z0,z1,h,mat,y=0)=>{box(x1-x0,.03,z1-z0,(x0+x1)/2,h-.03,(z0+z1)/2,mat);box(x1-x0-.02,h-y-.03,z1-z0-.02,(x0+x1)/2,y,(z0+z1)/2,m.riser);floors.push([x0,x1,z0,z1,h,F])};
 const solid=(x0,x1,z0,z1)=>solids.push([x0,x1,z0,z1,F]);
 flat(ROOM,0,m.floor,true);flat(STAGE,.55,m.stage,true);
+/* ---------- 觀眾區地板的補丁與破裂（範圍 x -2.5~6.5、z -1.2~4.8；列寬與木地板貼圖相同） ---------- */
+{const keep=seed;seed=4211;const RW=.1375,K=256,X0=-2.5,Z0=-1.2;
+ const tex=canvasTex(2304,1536,g=>{
+  const X=x=>(x-X0)*K,Z=z=>(z-Z0)*K;
+  // 一片木板：底色、木紋、四周深縫
+  const plank=(x,row,len,col,al=1,rows=1)=>{const px=X(x),py=Z(row*RW),w=len*K,h=RW*rows*K;g.save();g.beginPath();g.rect(px,py,w,h);g.clip();g.globalAlpha=al;g.fillStyle=col;g.fillRect(px,py,w,h);
+   for(let i=0;i<len*46*rows;i++){g.fillStyle=`rgba(${rnd()<.6?'30,16,6':'235,215,180'},${rr(.04,.2)})`;g.fillRect(px+rr(-20,w),py+rr(0,h),rr(20,130),rr(.6,2))}
+   g.restore();g.globalAlpha=al;g.strokeStyle='rgba(18,9,4,.75)';g.lineWidth=1.6;g.strokeRect(px,py,w,h);g.globalAlpha=1};
+  // 裂縫：鋸齒深線，旁邊一道翻起的亮邊
+  const crack=(pts,wd=5)=>{const P=[];for(let i=0;i<pts.length-1;i++){const [a,b]=pts[i],[c,d]=pts[i+1],n=Math.ceil(Math.hypot(c-a,d-b)/.035);for(let k=0;k<n;k++)P.push([X(a+(c-a)*k/n)+rr(-1.5,1.5),Z(b+(d-b)*k/n)+rr(-1.2,1.2)])}
+   const line=(dy,c,f)=>{g.strokeStyle=c;for(let i=1;i<P.length;i++){const wv=.5+.5*Math.sin(i*.23+pts[0][0]*9);if(rnd()<.07)continue;g.lineWidth=f*(.25+wv*.75)*rr(.6,1.2);g.beginPath();g.moveTo(P[i-1][0],P[i-1][1]+dy);g.lineTo(P[i][0],P[i][1]+dy);g.stroke()}};
+   g.lineCap='round';line(wd*.75,'rgba(196,172,136,.3)',wd*.4);line(0,'rgba(14,8,4,.9)',wd*.8)};
+  // 撕破露底：不規則破口，露出灰白底膠
+  const torn=(x,z,w,h)=>{const n=70,pt=[];for(let i=0;i<n;i++){const t=i/n*6.283,k=rr(.8,1.06),c=Math.cos(t),q=Math.sin(t),f=1/Math.max(Math.abs(c),Math.abs(q));pt.push([X(x+c*f*w/2*k),Z(z+q*f*h/2*k)])}
+   const path=()=>{g.beginPath();pt.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath()};
+   path();g.fillStyle='#4d4336';g.fill();g.save();path();g.clip();for(let i=0;i<w*h*5200;i++){g.fillStyle=`rgba(${rnd()<.5?'22,15,9':'150,138,116'},${rr(.08,.32)})`;g.fillRect(X(x+rr(-w,w)*.6),Z(z+rr(-h,h)*.6),rr(2,16),rr(1,5))}g.restore();
+   path();g.strokeStyle='rgba(14,7,3,.6)';g.lineWidth=1.4;g.stroke();for(let i=0;i<14;i++){const e=pt[Math.floor(rnd()*n)];g.fillStyle=`rgba(${rnd()<.5?'16,9,5':'140,126,102'},.7)`;g.fillRect(e[0]+rr(-9,9),e[1]+rr(-4,4),rr(4,20),rr(1,3))}};
+  const pale=['#6f614c','#7a6b55','#645642','#837560','#6a5b46'];
+  // 磨白的舊板：左邊（靠鏡牆）一大片，越往外越稀疏
+  for(let r=-6;r<34;r++)for(let x=rr(1.1,1.7);x<5.4;){const l=rr(.35,.95),d=Math.abs(x+l/2-(4.4-r*.045))/1.5;if(rnd()>d*.95)plank(x,r,l,pale[Math.floor(rnd()*5)],rr(.6,.98)*(1-Math.min(.5,d*.35)));x+=l}
+  for(let i=0;i<16;i++)plank(rr(-2.3,1),Math.floor(rr(-5,33)),rr(.4,.8),pale[Math.floor(rnd()*5)],rr(.3,.6));
+  // 中間那條長補丁：三列淺色板，中縫整條裂開，西端撕破
+  for(const [r,x0] of [[18,.35],[19,.12],[20,.3]])for(let x=x0;x<3.3;){const l=Math.min(rr(.6,1),3.4-x);plank(x,r,l,['#73644e','#7e6e57','#695a45'][Math.floor(rnd()*3)],.96);x+=l}
+  crack([[3.4,18*RW],[2.3,18*RW],[1.2,18*RW],[.4,18*RW]],4);crack([[3.35,20*RW],[2.4,20*RW],[1.35,20*RW],[.1,20*RW]],8);crack([[2.6,19*RW],[1.7,19*RW]],3);
+  torn(.02,19.3*RW,.34,.36);torn(.32,18.1*RW,.3,.1);torn(1.42,20.05*RW,.42,.075);torn(2.75,18*RW,.3,.06);
+  // 深灰色的替換板：細長一列，兩片接起來
+  plank(.95,8,1.1,'#352f29');plank(2.05,8,1.05,'#3e362d');crack([[3.1,8*RW],[2.2,8*RW],[1.4,8*RW]],4);crack([[.95,9*RW],[2,9*RW]],3);crack([[2.05,8*RW],[2.05,9*RW]],4);torn(.93,8.5*RW,.06,.12);
+  // 平台前那條平行的長補丁：西段偏白，往鏡牆一路裂過去
+  for(const [q,x0,x1] of [[30,1.05,2.3],[31,1.2,6.4],[32,2.45,6.4]])for(let x=x0;x<x1;){const l=Math.min(rr(.5,1.05),x1-x);if(l<.06)break;plank(x,q,l,x<2.3?['#85775f','#7b6d56'][Math.floor(rnd()*2)]:['#5f4c36','#6b573f','#54422f','#76644b'][Math.floor(rnd()*4)],rr(.8,.96));x+=l}
+  crack([[1.05,31*RW],[2.3,31*RW]],3);crack([[2.45,32*RW],[3.4,32*RW]],3);crack([[3.4,32*RW],[4.7,32*RW],[6.4,32*RW]],6);crack([[4.6,31*RW],[5.4,31*RW],[6.4,31*RW]],7);crack([[3.2,33*RW],[4.3,33*RW]],3);
+  torn(5.75,31*RW,.62,.05);torn(4.5,32.05*RW,.4,.05);torn(3.35,32*RW,.24,.05);torn(1.08,30.6*RW,.07,.2);
+  // 米色小方塊（補丁中段的貼片）
+  g.save();g.translate(X(2.36),Z(4.27));g.rotate(.06);g.fillStyle='#b9ab84';g.fillRect(-12,-11,25,22);g.strokeStyle='rgba(20,12,6,.8)';g.lineWidth=1.6;g.strokeRect(-12,-11,25,22);g.restore();
+  // 垂直於平台的長接縫：兩條平行的淺色膠痕
+  for(const x of [3.42,3.6]){for(let z=.35;z<4.2;z+=.02){if(rnd()<.24)continue;g.fillStyle=`rgba(${rnd()<.75?'196,172,128':'24,14,7'},${rr(.25,.62)})`;g.fillRect(X(x)+rr(-1,1),Z(z),rr(1.4,3),6)}}
+  for(let q=3;q<31;q++)if(rnd()<.5)plank(3.44+rr(-.3,0),q,rr(.3,.62),['#6f5a40','#7a6549'][q%2],rr(.35,.65));
+  // 靠走道轉角：白色破口與斷開的細縫
+  const chip=(x,z,l,t,w)=>{g.save();g.translate(X(x),Z(z));g.rotate(t);g.beginPath();g.moveTo(0,0);const n=9;for(let i=1;i<=n;i++)g.lineTo(l*K*i/n,-w*rr(.4,1));for(let i=n;i>=0;i--)g.lineTo(l*K*i/n,w*rr(.3,.9));g.closePath();g.fillStyle='#d8d2c4';g.fill();g.strokeStyle='rgba(16,9,4,.75)';g.lineWidth=1.3;g.stroke();g.restore()};
+  crack([[.55,4.265],[.2,4.262],[-.1,4.268]],3);chip(-.14,4.265,.33,.02,4);chip(.72,4.12,.17,1.15,5);
+  // 其他零星的裂縫、破口
+  crack([[4.9,14*RW],[4.2,14*RW]],4);crack([[4.2,14*RW],[4.2,15*RW]],4);crack([[2.4,24*RW],[2.4,25*RW]],4);crack([[-1.7,13*RW],[-.9,13*RW]],3);crack([[-.6,5*RW],[.5,5*RW]],3);torn(-.6,5*RW,.12,.05);
+  crack([[1.2,25*RW],[2.1,25*RW]],3);crack([[4.1,22*RW],[5.2,22*RW]],3);
+  // 灰白小坑點與黑色鞋印汙漬
+  for(let i=0;i<46;i++){const c=rnd()<.5,x=rr(X0,6.3),z=rr(Z0,4.75);g.fillStyle=c?`rgba(205,200,188,${rr(.5,.9)})`:`rgba(12,7,4,${rr(.45,.8)})`;g.beginPath();g.ellipse(X(x),Z(z),rr(1.2,3.6),rr(1,2.4),rr(0,3),0,7);g.fill()}
+  for(let i=0;i<7;i++){const x=-.45+rr(-.35,.3),z=4.45+rr(-.12,.1);g.fillStyle='rgba(176,170,156,.85)';g.beginPath();g.ellipse(X(x),Z(z),rr(1.5,4.5),rr(1.2,3),rr(0,3),0,7);g.fill()}
+  for(let i=0;i<120;i++){const x=rr(X0,6.3),z=rr(Z0,4.7),l=rr(.1,.7),t=rr(-.5,.5);g.strokeStyle=`rgba(225,205,175,${rr(.05,.18)})`;g.lineWidth=rr(.6,1.6);g.beginPath();g.moveTo(X(x),Z(z));g.lineTo(X(x+Math.cos(t)*l),Z(z+Math.sin(t)*l));g.stroke()}
+  g.clearRect(X(5.5),0,2304-X(5.5),Z(2)); // 牆後的小走道不要有補丁
+ });
+ tex.wrapS=tex.wrapT=T.ClampToEdgeWrapping;
+ const worn=new T.Mesh(new T.PlaneGeometry(9,6),new T.MeshStandardMaterial({map:tex,transparent:true,roughness:.68,envMapIntensity:.75,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ worn.rotation.x=-Math.PI/2;worn.position.set(2,.003,1.8);worn.receiveShadow=true;worn.userData.keep=1;G.add(worn);
+ // 真的翹起來的板子：薄板一端微微抬高，邊緣會投出影子
+ const strip=tiled(planks(['#73644e','#7e6e57','#695a45'],16),2.2,.7),dark=tiled(planks(['#352f29','#3e362d'],16),2.2,.75),warm=tiled(planks(['#5f4c36','#6b573f'],16),2.2,.7);
+ for(const [x,r,l,tz,tx,q] of [[2.05,19.5,.7,.012,-.05,strip],[1.05,20.5,.62,-.014,.06,strip],[.42,18.5,.46,-.03,-.03,strip],[2.55,8.5,.9,.009,.05,dark],[5.1,31.5,.7,.013,-.05,warm],[4.05,32.5,.6,-.014,.05,warm],[4.55,14.5,.55,-.016,.05,strip]]){const o=add(new T.BoxGeometry(l,.006,RW*.96),q,x,.012,r*RW);o.rotation.set(tx,rr(-.012,.012),tz)}
+ seed=keep}
 onStage(()=>{box(8.96,.5,.03,.32,.02,-2.6,m.tread);box(8.96,.05,.05,.32,.5,-2.6,m.blk);
  // 水泥空心磚疊成的台階
  floors.push([3.82,4.5,-2.6,-2.18,.38,F],[3.82,4.5,-2.18,-1.76,.19,F]);
@@ -122,11 +179,17 @@ onStage(()=>{box(8.96,.5,.03,.32,.02,-2.6,m.tread);box(8.96,.05,.05,.32,.5,-2.6,
  for(const x of [3.97,4.37])for(const z of [-2.07,-1.87])brick(x,0,z,rr(-.05,.05));
  cyl(.08,.08,.2,4.42,.38,-2.5,m.white);cyl(.03,.05,.05,4.42,.58,-2.5,m.white);
  for(const x of [-3.2,-1.6,.6,2.2])box(.2,.004,.03,x,.001,-1.75,m.yellow)});
-plat(-.8,6.5,4.9,8.7,.18,m.deck);plat(-.35,6.5,5.35,8.7,.36,m.deck,.18);
-const platW=(x1,z0,h,y)=>{const P=[[WX(z0),z0],[x1,z0],[x1,8.7],[WX(8.7),8.7]],g=new T.ExtrudeGeometry(new T.Shape(P.map(([a,b])=>new T.Vector2(a,-b))),{depth:h-y-.03,bevelEnabled:false});add(g,m.riser,0,y,0,0,-Math.PI/2);flat(P,h,m.deck,true);box(x1-WX(z0),.03,.02,(x1+WX(z0))/2,h-.03,z0+.01,m.deck);floors.push([-10,x1,z0,8.7,h,F])};
-platW(-2.8,3.6,.18,0);platW(-3.25,4.05,.36,.18);
-for(const [x,z,h] of [[-.6,4.93,.18],[-.15,5.38,.36],[-3,3.63,.18],[-3.45,4.08,.36],[-4.8,4.08,.36],[3,4.93,.18],[1.4,4.93,.18]]){box(.34,.006,.035,x,h,z,m.yellow)}
-for(const [x,z,h] of [[-.77,5.1,.18],[-.32,5.55,.36],[-2.83,3.8,.18],[-3.28,4.25,.36]])box(.035,.006,.34,x,h,z,m.yellow);
+const deckP=(P,h,y,edges,rect)=>{const g=new T.ExtrudeGeometry(new T.Shape(P.map(([a,b])=>new T.Vector2(a,-b))),{depth:h-y-.004,bevelEnabled:false});add(g,m.fascia,0,y,0,0,-Math.PI/2);flat(P,h,m.deck,true);floors.push([...rect,h,F]);
+ for(const e of edges){const [a,b]=P[e],[c,d]=P[(e+1)%P.length],L=Math.hypot(c-a,d-b),ry=Math.atan2(-(d-b),c-a);inGroup((a+c)/2,h,(b+d)/2,ry,()=>{box(L+.03,.034,.06,0,-.03,.018,m.nose);for(const k of [-.004,.014,.032])box(L+.03,.004,.007,0,.004,k,m.riser)})}};
+const CH=.24;
+deckP([[WX(3.6),3.6],[-2.8-CH,3.6],[-2.8,3.6+CH],[-2.8,8.7],[WX(8.7),8.7]],.18,0,[0,1,2],[-10,-2.8,3.6,8.7]);
+deckP([[WX(4.05),4.05],[-3.25,4.05],[-3.25,8.7],[WX(8.7),8.7]],.36,.18,[0,1],[-10,-3.25,4.05,8.7]);
+// 順序：由裡側沿邊走到走道側，止滑條才會朝外
+deckP([[6.5,8.7],[-.8,8.7],[-.8,4.9+CH],[-.8+CH,4.9],[6.5,4.9]],.18,0,[1,2,3],[-.8,6.5,4.9,8.7]);
+deckP([[6.5,8.7],[-.35,8.7],[-.35,5.35],[6.5,5.35]],.36,.18,[1,2],[-.35,6.5,5.35,8.7]);
+{const or=M(0xe8761c,.6),li=M(0xc6e85a,.6);for(const [x,z,l,ry,q] of [[-.34,4.905,.36,0,or],[-.68,5.02,.27,Math.PI/4,li],[-.795,5.28,.24,Math.PI/2,or],[-.795,7.3,.5,Math.PI/2,li],[-.345,7.6,.4,Math.PI/2,li]])box(l,.004,.04,x,(x>-.35&&z>7?.36:x===-.345?.36:.18)+.009,z,q,ry)}
+for(const [x,z,h] of [[-.15,5.38,.36],[-3.26,3.63,.18],[-3.45,4.08,.36],[-4.8,4.08,.36],[3,4.93,.18],[1.4,4.93,.18]]){box(.34,.006,.035,x,h+.006,z,m.yellow)}
+for(const [x,z,h] of [[-.32,5.55,.36],[-2.83,4.06,.18],[-3.28,4.25,.36]])box(.035,.006,.34,x,h+.006,z,m.yellow);
 
 /* ---------- 牆 ---------- */
 wall(-6.8,-6.9,-1.75,-6.9,0,H,m.concrete);wall(-1.75,-6.9,5.5,-6.9,0,H,m.wall);wall(-8.6,8.7,-6.8,-6.9,0,H,m.wall);
@@ -335,10 +398,8 @@ G=base;
 const led=document.createElement('canvas');led.width=1024;led.height=536;const lg=led.getContext('2d'),ledTex=new T.CanvasTexture(led);ledTex.colorSpace=T.SRGBColorSpace;ledTex.anisotropy=8;
 const ledMat=new T.MeshBasicMaterial({map:ledTex,toneMapped:false});tvs.forEach(t=>t.material=ledMat);
 box(4.32,2.32,.1,2.25,.68,-6.84,m.blk);{const s=new T.Mesh(new T.PlaneGeometry(4.24,2.22),ledMat);s.position.set(2.25,1.84,-6.785);s.userData.keep=1;base.add(s)}
-let userImg=null;
 const drawLed=(t,live)=>{const w=1024,h=536;lg.fillStyle='#0b0d10';lg.fillRect(0,0,w,h);
- if(userImg){const k=Math.min(w/userImg.width,h/userImg.height);lg.drawImage(userImg,(w-userImg.width*k)/2,(h-userImg.height*k)/2,userImg.width*k,userImg.height*k)}
- else{const n=31;for(let i=0;i<n;i++){const u=(i-(n-1)/2)/(n/2),a=live?.55+.45*Math.sin(t*5+i*1.7)*Math.sin(t*3.1+i*.6):.55+.45*Math.sin(i*2.3),l=20+190*(1-u*u)*Math.abs(a);lg.fillStyle=live?`hsl(${(t*40+i*7)%360} 85% 62%)`:'#a8c0cc';lg.fillRect(w/2+u*330-6,230-l/2,12,l)}
+ {const n=31;for(let i=0;i<n;i++){const u=(i-(n-1)/2)/(n/2),a=live?.55+.45*Math.sin(t*5+i*1.7)*Math.sin(t*3.1+i*.6):.55+.45*Math.sin(i*2.3),l=20+190*(1-u*u)*Math.abs(a);lg.fillStyle=live?`hsl(${(t*40+i*7)%360} 85% 62%)`:'#a8c0cc';lg.fillRect(w/2+u*330-6,230-l/2,12,l)}
   lg.fillStyle='#eef4f6';lg.font='700 92px "Noto Sans TC",sans-serif';lg.textAlign='center';lg.fillText('LIVE',w/2,460)}
  lg.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<h;y+=4)lg.fillRect(0,y,w,1);ledTex.needsUpdate=true};
 curtain(1.75,2.85,-.85,.55,-6.82,0,m.cBlk);curtain(1.05,2.85,4.95,.55,-6.8,0,m.cGreen);curtain(5,2.85,5.4,.55,-4.3,-Math.PI/2,m.cGreen);curtain(.7,2.85,5.4,.55,-.45,-Math.PI/2,m.cGreen);
@@ -494,6 +555,25 @@ const stageL=[sspot(-3,2.75,-2.9,-2.6,.6,-5.4,0xdfe7ff,34,.95),sspot(.2,2.75,-2.
 const houseL=[spot(3.4,3.2,3.4,3.6,0,5.6,0xffd9a0,42,1.2),spot(-1.6,3.3,1.2,-2,0,2.4,0xffdcaa,46,1.25,1),spot(-6.2,3.2,4.4,-6.4,0,6.6,0xffd9a0,40,1.2),spot(-6.4,3,-1.4,-5.8,.4,-5.6,0xe9eeff,48,1.1),spot(1.2,3.3,1.6,1,.5,-1,0xe6e2ff,24,1.15)];
 
 
+/* ---------- 分區燈光：點光源只保留固定幾盞，分配給離你最近、同一區的燈位 ----------
+   燈的「數量」只有三種組合，開場就先編譯好，換區時不會卡頓 */
+const roomOf=(x,y,z)=>x<-4.9&&z>9?'street':x>13.3&&z>10.9?'down':x>5.2&&x<9.8&&z>10.9?'wc':z>10.9&&!(x>-2.6&&x<-1.4&&z<12)?'up':z>8.7?'corr':x>6.55?'small':x>5.5&&z<2?'pass':'hall';
+const defs=[],spots=[];S.traverse(o=>{if(o.isPointLight)defs.push(o);else if(o.isSpotLight)spots.push(o)});
+const bulbs=defs.map(l=>{const p=l.getWorldPosition(new T.Vector3());return{p,c:l.color,I:l.intensity,d:l.distance,k:l.decay,room:roomOf(p.x,p.y,p.z)}});defs.forEach(l=>l.removeFromParent());
+const pool=[...Array(8)].map(()=>{const l=new T.PointLight(0xffffff,0,8,1.5);l.userData={b:null,f:0};S.add(l);return l});
+const hallSpots=[...stageL,...houseL],smallSpots=spots.filter(l=>!hallSpots.includes(l));
+let hallSeen=true;
+const setCfg=c=>{const hall=c!=='other',small=c!=='hall',n=c==='hall'?3:8;hallSeen=hall;hallSpots.forEach(l=>l.visible=hall);smallSpots.forEach(l=>l.visible=small);pool.forEach((l,i)=>l.visible=i<n);return n};
+const lightUp=(x,y,z,orbit,dt)=>{const rm=orbit?'':roomOf(x,y,z),near=Math.hypot(x+1.8,z-8.7)<4;
+ const n=setCfg(orbit||(near&&rm!=='hall')||rm==='pass'?'mix':rm==='hall'?'hall':'other');
+ const want=bulbs.map(b=>[b,b.p.distanceTo(D0.set(x,y,z))+(orbit||b.room===rm?0:4)]).sort((a,b)=>a[1]-b[1]).slice(0,n).map(a=>a[0]);let busy=false;
+ for(let i=0;i<n;i++)if(!want.includes(pool[i].userData.b))pool[i].userData.b=null;
+ const have=pool.slice(0,n).map(l=>l.userData.b),miss=want.filter(b=>!have.includes(b));
+ for(let i=0;i<n;i++){const l=pool[i],u=l.userData;if(!u.b){u.b=miss.shift();u.f=0;const b=u.b;l.position.copy(b.p);l.color.copy(b.c);l.distance=b.d;l.decay=b.k}
+  if(u.f<1){u.f=Math.min(1,u.f+dt*4);busy=true}l.intensity=u.b.I*u.f}
+ for(let i=n;i<8;i++)pool[i].userData.b=null;return busy};
+const D0=new T.Vector3();
+
 /* ---------- 鏡牆 ---------- */
 const MX=6.44,rt=new T.WebGLRenderTarget(1024,640,{type:T.HalfFloatType,samples:2}),vc=new T.PerspectiveCamera(),tm=new T.Matrix4();
 const mirror=new T.Mesh(new T.PlaneGeometry(5.3,2.35),new T.ShaderMaterial({uniforms:{t:{value:rt.texture},m:{value:tm}},
@@ -501,10 +581,12 @@ const mirror=new T.Mesh(new T.PlaneGeometry(5.3,2.35),new T.ShaderMaterial({unif
  fragmentShader:'uniform sampler2D t;varying vec4 q;void main(){vec3 c=texture2DProj(t,q).rgb*vec3(.62,.66,.68);gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'}));
 mirror.position.set(MX,1.66,5.35);mirror.rotation.y=-Math.PI/2;S.add(mirror);mirror.updateMatrixWorld();
 const clipM=new T.Plane(new T.Vector3(-1,0,0),MX-.01),fr=new T.Frustum(),fm=new T.Matrix4(),dir=new T.Vector3();
-const reflect=()=>{cam.updateMatrixWorld();if(cam.position.x>MX)return;fr.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));if(!fr.intersectsObject(mirror))return;
+const rtLow=new T.WebGLRenderTarget(512,320,{type:T.HalfFloatType});let mirN=0;
+const reflect=moving=>{cam.updateMatrixWorld();if(cam.position.x>MX||!hallSeen)return;fr.setFromProjectionMatrix(fm.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));if(!fr.intersectsObject(mirror)){mirN=0;return}
+ if(moving&&mirN++%2)return;if(!moving)mirN=0;const RT=moving?rtLow:rt;mirror.material.uniforms.t.value=RT.texture;
  const p=cam.position;cam.getWorldDirection(dir);vc.position.set(2*MX-p.x,p.y,p.z);vc.up.set(0,1,0);vc.lookAt(vc.position.x-dir.x,p.y+dir.y,p.z+dir.z);vc.projectionMatrix.copy(cam.projectionMatrix);vc.projectionMatrixInverse.copy(cam.projectionMatrixInverse);vc.updateMatrixWorld();
  tm.set(.5,0,0,.5,0,.5,0,.5,0,0,.5,.5,0,0,0,1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse).multiply(mirror.matrixWorld);
- mirror.visible=false;R.clippingPlanes=[clipM];R.setRenderTarget(rt);R.render(S,vc);R.setRenderTarget(null);R.clippingPlanes=[];mirror.visible=true};
+ mirror.visible=false;R.clippingPlanes=[clipM];R.setRenderTarget(RT);R.render(S,vc);R.setRenderTarget(null);R.clippingPlanes=[];mirror.visible=true};
 
 /* ---------- 操作 ---------- */
 const VIEWS=[['正視舞台',2.2,4.7,-.02,-.05],['站上舞台',1.7,-4.6,2.4,-.06],['音控台前',-4.1,5.3,-.55,-.08],['街道入口',-7.5,12.7,-1.57,-.04],['走廊',4.2,9.8,1.57,-.1],['小廳觀眾區',7.55,8.2,-.75,-.08]];
@@ -517,42 +599,58 @@ const ok=(x,z)=>{const r=.2;if(!(inPoly(ROOM,x,z)&&edgeDist(ROOM,x,z)>.2)&&!LOBB
 const move=(dx,dz)=>{const free=!ok(st.x,st.z)&&inPoly(ROOM,st.x+dx*3,st.z+dz*3);if(free||ok(st.x+dx,st.z))st.x+=dx;if(free||ok(st.x,st.z+dz))st.z+=dz;dirty=true};
 const go=(f,s)=>move(-Math.sin(st.yaw)*f+Math.cos(st.yaw)*s,-Math.cos(st.yaw)*f-Math.sin(st.yaw)*s);
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-const setMode=k=>{st.mode=k;fly=null;document.body.classList.toggle('orbit',k==='orbit');$('mWalk').ariaPressed=k==='walk';$('mOrbit').ariaPressed=k==='orbit';over.visible=k==='walk';
+const setMode=k=>{st.mode=k;fly=null;halt();document.body.classList.toggle('orbit',k==='orbit');$('mWalk').ariaPressed=k==='walk';$('mOrbit').ariaPressed=k==='orbit';over.visible=k==='walk';
  $('hint').textContent=k==='walk'?'拖曳轉視角，WASD／方向鍵或左下搖桿移動，滾輪前後走':'拖曳旋轉，滾輪或雙指縮放，右鍵拖曳或方向鍵平移';dirty=true};
 const setShow=v=>{st.show=v;$('show').ariaPressed=v;houseL.forEach(l=>l.intensity=l.userData.I*(v?.1:1));hemi.intensity=v?.35:1.5;S.environment&&[...new Set(Object.values(m))].forEach(q=>{if('envMapIntensity'in q)q.envMapIntensity=v?.3:.75});
  if(!v){lamps.forEach(l=>{l.s.material.color.copy(l.col);l.lens.color.copy(l.col);if(l.c){l.c.material.color.copy(l.col);l.c.material.opacity=.05;l.c.quaternion.setFromUnitVectors(V(0,-1,0),l.d)}});stageL.forEach((l,i)=>{l.color.set([0xdfe7ff,0xffe2a0,0xf0f2ff][i]);l.intensity=l.userData.I})}drawLed(0,false);anim(0);dirty=true};
 const C=new T.Color(),D=new T.Vector3(),DN=V(0,-1,0);
 const anim=t=>{if(!st.show)return;lamps.forEach(l=>{const h=((l.i*.27+t*.06)%1+1)%1;C.setHSL(h,.95,.6);l.s.material.color.copy(C);l.lens.color.copy(C);if(l.c){l.c.material.color.copy(C);l.c.material.opacity=.2;D.copy(l.d);D.x+=Math.sin(t*1.1+l.i*.9)*.55;D.z+=Math.cos(t*.8+l.i)*.3;l.c.quaternion.setFromUnitVectors(DN,D.normalize())}});
  stageL.forEach((l,i)=>{l.color.setHSL(((i*.31+t*.06)%1+1)%1,.85,.6);l.intensity=l.userData.I*1.5});drawLed(t,true)};
-VIEWS.forEach(v=>{const b=document.createElement('button');b.textContent=v[0];b.onclick=()=>{if(st.mode!=='walk')setMode('walk');let dy=(v[3]-st.yaw)%6.2832;if(dy>Math.PI)dy-=6.2832;if(dy<-Math.PI)dy+=6.2832;fly={t:0,a:[st.x,st.z,st.yaw,st.pitch],b:[v[1],v[2],st.yaw+dy,v[4]]};if(still.matches)fly.t=1;dirty=true};$('views').append(b)});
+VIEWS.forEach(v=>{const b=document.createElement('button');b.textContent=v[0];b.onclick=()=>{if(st.mode!=='walk')setMode('walk');let dy=(v[3]-st.yaw)%6.2832;if(dy>Math.PI)dy-=6.2832;if(dy<-Math.PI)dy+=6.2832;halt();fly={t:0,a:[st.x,st.z,st.yaw,st.pitch],b:[v[1],v[2],st.yaw+dy,v[4]]};if(still.matches)fly.t=1;dirty=true};$('views').append(b)});
 $('mWalk').onclick=()=>setMode('walk');$('mOrbit').onclick=()=>setMode('orbit');$('show').onclick=()=>setShow(!st.show);
-$('pic').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{userImg=i;drawLed(0,false);dirty=true};i.onerror=()=>{$('hint').textContent='這個檔案讀不出圖片，請換 JPG 或 PNG'};i.src=URL.createObjectURL(f)};
 const pan=(a,b)=>{const k=st.od*.0016;st.ox=clamp(st.ox-(a*Math.cos(st.oy)+b*Math.sin(st.oy))*k,-10,8);st.oz=clamp(st.oz-(-a*Math.sin(st.oy)+b*Math.cos(st.oy))*k,-10,8);dirty=true};
+const lk={a:0,b:0,w:0,z:0,px:0,py:0,vf:0,vs:0},halt=()=>{lk.a=lk.b=lk.w=lk.z=lk.px=lk.py=0};
 const pts=new Map();let pinch=0;
 cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;fly=null};
 cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;dirty=true;
- if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){if(st.mode==='orbit'){st.od=clamp(st.od*pinch/d,4,30);pan(dx/2,dy/2)}else go((d-pinch)*.012,0)}pinch=d;return}
- if(st.mode==='orbit'){if(e.buttons&2||e.shiftKey)pan(dx,dy);else{st.oy-=dx*.006;st.op=clamp(st.op-dy*.005,.12,1.45)}}
- else{st.yaw+=dx*.0042;st.pitch=clamp(st.pitch+dy*.0036,-1.35,1.35)}};
+ if(pts.size===2){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch){if(st.mode==='orbit'){lk.z+=Math.log(pinch/d);lk.px+=dx/2;lk.py+=dy/2}else lk.w+=(d-pinch)*.012}pinch=d;return}
+ if(st.mode==='orbit'){if(e.buttons&2||e.shiftKey){lk.px+=dx;lk.py+=dy}else{lk.a-=dx*.006;lk.b-=dy*.005}}
+ else{lk.a+=dx*.0042;lk.b+=dy*.0036}};
 cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pinch=0};cv.oncontextmenu=e=>e.preventDefault();
-cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;const d=clamp(e.deltaY,-120,120);if(st.mode==='orbit'){st.od=clamp(st.od*Math.exp(d*.0012),4,30);dirty=true}else for(let i=0;i<4;i++)go(-d*.0011,0)},{passive:false});
+cv.addEventListener('wheel',e=>{e.preventDefault();fly=null;const d=clamp(e.deltaY,-120,120);if(st.mode==='orbit')lk.z+=d*.0012;else lk.w-=d*.0044},{passive:false});
 const KM={KeyW:'f',ArrowUp:'f',KeyS:'b',ArrowDown:'b',KeyA:'l',ArrowLeft:'l',KeyD:'r',ArrowRight:'r',ShiftLeft:'run',ShiftRight:'run'};
 addEventListener('keydown',e=>{const k=KM[e.code];if(!k||e.ctrlKey||e.metaKey)return;keys[k]=1;if(k!=='run')fly=null;if(e.code.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{const k=KM[e.code];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
 const J=$('joy'),K=J.firstElementChild,jm=e=>{const b=J.getBoundingClientRect();let x=(e.clientX-b.left-56)/40,y=(e.clientY-b.top-56)/40;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;K.style.transform=`translate(${joy.x*34}px,${joy.y*34}px)`};
 J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);fly=null;jm(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))jm(e)};J.onpointerup=J.onpointercancel=()=>{joy.x=joy.y=0;K.style.transform=''};
+const FULL=()=>Math.min(devicePixelRatio,1.75),LV=[1,.8,.65,.5];let lv=1,cap=0,ratio=0;
+const res=v=>{if(Math.abs(v-ratio)>.01){ratio=v;R.setPixelRatio(v)}};
 const size=()=>{R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<.8?82:cam.aspect<1.3?74:64;cam.updateProjectionMatrix();dirty=true};addEventListener('resize',size);
 const place=()=>{if(st.mode==='walk'){cam.position.set(st.x,st.y+EYE,st.z);cam.rotation.set(st.pitch,st.yaw,0,'YXZ')}
  else{const d=st.od*Math.max(1,1.15/cam.aspect);cam.position.set(st.ox+Math.sin(st.oy)*Math.sin(st.op)*d,.4+Math.cos(st.op)*d,st.oz+Math.cos(st.oy)*Math.sin(st.op)*d);cam.lookAt(st.ox,.4,st.oz)}};
 let last=0,ledT=0;
 const step=(dt,t)=>{const f=(keys.f?1:0)-(keys.b?1:0)-joy.y,s=(keys.r?1:0)-(keys.l?1:0)+joy.x;
- if(f||s){const q=dt/Math.max(1,Math.hypot(f,s));if(st.mode==='walk'){const v=(keys.run?4.6:2.5)*q;go(f*v,s*v)}else pan(-s*q*420,f*q*420)}
+ const q=1/Math.max(1,Math.hypot(f,s)),ease=still.matches?1:1-Math.exp(-dt*12),e2=still.matches?1:1-Math.exp(-dt*20),v=keys.run?4.6:2.5;
+ lk.vf+=(f*q-lk.vf)*ease;lk.vs+=(s*q-lk.vs)*ease;if(!f&&Math.abs(lk.vf)<.02)lk.vf=0;if(!s&&Math.abs(lk.vs)<.02)lk.vs=0;
+ if(fly)lk.vf=lk.vs=0;
+ if(lk.vf||lk.vs){if(st.mode==='walk')go(lk.vf*v*dt,lk.vs*v*dt);else pan(-lk.vs*dt*420,lk.vf*dt*420)}
+ const take=(k,eps)=>{let d=lk[k];if(!d)return 0;if(Math.abs(d)>eps)d*=e2;lk[k]-=d;dirty=true;return d};
+ {const a=take('a',.0004),b=take('b',.0004),w=take('w',.002),z=take('z',.001),px=take('px',.4),py=take('py',.4);
+  if(st.mode==='walk'){st.yaw+=a;st.pitch=clamp(st.pitch+b,-1.35,1.35);if(w){const n=Math.ceil(Math.abs(w)/.12);for(let i=0;i<n;i++)go(w/n,0)}}
+  else{st.oy+=a;st.op=clamp(st.op+b,.12,1.45);if(z)st.od=clamp(st.od*Math.exp(z),4,30);if(px||py)pan(px,py)}}
  if(fly){fly.t=Math.min(1,fly.t+dt/1.1);const e=fly.t*fly.t*(3-2*fly.t);['x','z','yaw','pitch'].forEach((k,i)=>st[k]=fly.a[i]+(fly.b[i]-fly.a[i])*e);if(fly.t===1)fly=null;dirty=true}
  const g=ground(st.x,st.z);if(Math.abs(g-st.y)>.001){st.y+=(g-st.y)*Math.min(1,dt*10);dirty=true}else st.y=g;
  if(st.show&&!still.matches&&t-ledT>.033){ledT=t;anim(t);dirty=true}};
-const draw=()=>{place();reflect();R.render(S,cam)};
-const loop=ms=>{const t=ms/1000,dt=Math.min(.05,t-last);last=t;step(dt,t);if(dirty){dirty=false;draw()}requestAnimationFrame(loop)};
-const boot=d=>{const s=d&&d.st3;if(s)Object.assign(st,s);size();setMode(st.mode);setShow(st.show);st.y=ground(st.x,st.z);R.shadowMap.needsUpdate=true;draw();$('load').remove();
- window.__t={st,draw,anim,setMode,setShow,VIEWS,ok,R,ground};if(!window.__noloop)requestAnimationFrame(loop);document.fonts&&document.fonts.ready.then(()=>{if(!st.show)drawLed(0,false);dirty=true})};
+const draw=(moving,dt=1)=>{place();const p=cam.position,o=st.mode==='orbit',busy=lightUp(o?st.ox:p.x,o?1.5:p.y,o?st.oz:p.z,o,dt);reflect(moving);R.render(S,cam);return busy};
+// 移動時依實際速度調整解析度；停下 0.18 秒後用完整畫質補一張
+let act=0,sharp=true,slow=0,fast=0;
+const tune=raw=>{if(raw>.25)return;if(raw>.024){slow++;fast=0}else{fast++;slow=Math.max(0,slow-.5)}
+ if(slow>7&&lv<LV.length-1){if(fast===0&&lv<cap+1)cap=Math.min(LV.length-1,lv+1);lv++;slow=fast=0}else if(fast>70&&lv>cap){lv--;slow=fast=0}};
+const loop=ms=>{const t=ms/1000,raw=t-last,dt=Math.min(.05,raw);last=t;step(dt,t);
+ if(dirty){if(!sharp)tune(raw);dirty=false;act=t;sharp=false;res(FULL()*LV[lv]);if(draw(true,dt))dirty=true}
+ else if(!sharp&&t-act>.18){sharp=true;slow=0;res(FULL());draw(false)}
+ requestAnimationFrame(loop)};
+const boot=d=>{const s=d&&d.st3;if(s)Object.assign(st,s);size();setMode(st.mode);setShow(st.show);st.y=ground(st.x,st.z);res(FULL());R.shadowMap.needsUpdate=true;for(const c of ['mix','other','hall']){setCfg(c);place();R.render(S,cam)}draw();$('load').remove();
+ window.__t={lk,step,pool,q:()=>[lv,cap,ratio],st,draw,anim,setMode,setShow,VIEWS,ok,R,ground};if(!window.__noloop)requestAnimationFrame(loop);document.fonts&&document.fonts.ready.then(()=>{if(!st.show)drawLed(0,false);dirty=true})};
 const hot=window.claude&&window.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>({st3:st}));
 hot&&hot.ready?hot.ready(boot):boot(hot&&hot.data)};
 if(!T)$('load').textContent='3D 元件沒有載入成功，請檢查網路後重新整理';
